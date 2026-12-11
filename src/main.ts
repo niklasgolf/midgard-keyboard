@@ -1,6 +1,10 @@
 import './style.css'
 import { createKeyboardPanel } from './keyboard/Keyboard.ts'
-import { midgardBoards } from './keyboard/midgardLayers.ts'
+import {
+  defaultKeyboardVersionId,
+  keyboardVersion,
+  keyboardVersions
+} from './keyboard/versions.ts'
 
 const app = document.querySelector<HTMLDivElement>('#app')
 if (!app) {
@@ -12,11 +16,61 @@ app.replaceChildren(createShell())
 function createShell(): HTMLElement {
   const shell = document.createElement('div')
   shell.className = 'shell'
-  shell.append(createHeader(), createStage())
+
+  const grid = document.createElement('div')
+  grid.className = 'board-grid'
+
+  let selectedId = defaultKeyboardVersionId
+  const nav = createVersionNav(selectedId, (id) => {
+    if (id === selectedId) return
+    selectedId = id
+    setSelectedVersion(nav, id)
+    renderVersion(grid, id)
+  })
+
+  const stage = document.createElement('main')
+  stage.className = 'stage'
+  stage.append(grid)
+
+  shell.append(createHeader(nav), stage)
+  renderVersion(grid, selectedId)
   return shell
 }
 
-function createHeader(): HTMLElement {
+function createVersionNav(
+  selectedId: string,
+  onSelect: (id: string) => void
+): HTMLElement {
+  const nav = document.createElement('nav')
+  nav.className = 'version-nav'
+  nav.setAttribute('aria-label', 'Layout version')
+
+  for (const version of keyboardVersions) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'version-nav-button'
+    button.dataset.versionId = version.id
+    button.textContent = version.label
+    button.setAttribute('aria-pressed', String(version.id === selectedId))
+    button.addEventListener('click', () => onSelect(version.id))
+    nav.append(button)
+  }
+
+  return nav
+}
+
+function setSelectedVersion(nav: HTMLElement, id: string): void {
+  for (const button of nav.querySelectorAll<HTMLButtonElement>('.version-nav-button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.versionId === id))
+  }
+}
+
+function renderVersion(grid: HTMLElement, id: string): void {
+  const boards = keyboardVersion(id).boards
+  grid.replaceChildren(...boards.map((board) => createKeyboardPanel(board.title, board.layout)))
+}
+
+function createHeader(nav: HTMLElement): HTMLElement {
   const header = document.createElement('header')
   header.className = 'masthead'
 
@@ -56,21 +110,11 @@ function createHeader(): HTMLElement {
   model.textContent = 'GO60'
 
   status.append(dot, revision, separator, model)
-  header.append(identity, status)
+
+  const versionSlot = document.createElement('div')
+  versionSlot.className = 'version-nav-slot'
+  versionSlot.append(nav)
+
+  header.append(identity, versionSlot, status)
   return header
-}
-
-function createStage(): HTMLElement {
-  const stage = document.createElement('main')
-  stage.className = 'stage'
-
-  const grid = document.createElement('div')
-  grid.className = 'board-grid'
-
-  for (const board of midgardBoards) {
-    grid.append(createKeyboardPanel(board.title, board.layout))
-  }
-
-  stage.append(grid)
-  return stage
 }
