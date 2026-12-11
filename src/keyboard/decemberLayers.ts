@@ -208,6 +208,24 @@ function swapSpaceTabAndEscape(board: DecemberBoard): void {
   swapKeys(key('lh-c5-r3'), key('rh-c3-r0'))
 }
 
+function swapSymbolsAndModifiers(board: DecemberBoard): void {
+  const keys = new Map(board.layout.keys.map((key) => [key.id, key]))
+  const key = (id: string): KeyboardKeyData => {
+    const found = keys.get(id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  swapKeys(key('rh-c3-r0'), key('lh-c5-r1'))
+
+  if (board.layout.id !== 'midgard-1a') return
+
+  swapKeys(key('lh-c4-r0'), key('rh-c0-r2'))
+  swapKeys(key('lh-c5-r0'), key('rh-c0-r3'))
+  swapKeys(key('rh-c0-r1'), key('lh-c3-r0'))
+  swapKeys(key('rh-c0-r0'), key('lh-c2-r0'))
+}
+
 const highlightLetterFrequency = true
 
 const frequentLetters = new Set([
@@ -237,6 +255,7 @@ export function createDecemberBoards(): DecemberBoard[] {
     swapGAndM(board)
     swapHBackspaceAndReturn(board)
     swapSpaceTabAndEscape(board)
+    swapSymbolsAndModifiers(board)
     highlightFrequentLetters(board)
   }
   return boards
