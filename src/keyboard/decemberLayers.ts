@@ -243,6 +243,41 @@ function adjustLayer1BPunctuation(board: DecemberBoard, boards: DecemberBoard[])
   applyAssignment(key('lh-c5-r1'), snapshot(semicolon))
 }
 
+function swapCrossLayerModifiers(boards: DecemberBoard[]): void {
+  const layer1A = boards.find((item) => item.layout.id === 'midgard-1a')
+  const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  if (!layer1A || !layer1B || !layer2A) throw new Error('Missing December layer')
+
+  const key = (board: DecemberBoard, id: string): KeyboardKeyData => {
+    const found = board.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const exclamation = key(layer1A, 'rh-c4-r0')
+  const question = key(layer1A, 'rh-c5-r0')
+  const option = key(layer1B, 'rh-c0-r2')
+  const control = key(layer1B, 'rh-c0-r3')
+  const slash = key(layer1B, 'rh-c0-r1')
+  if (exclamation.primary !== '!' || question.primary !== '?') {
+    throw new Error('December Layer 1A punctuation is not in the expected seat')
+  }
+  if (option.primary !== 'option' || control.primary !== 'control') {
+    throw new Error('December Layer 1B modifiers are not in the expected seat')
+  }
+  if (slash.primary !== '/') throw new Error('December Layer 1B slash is not in the expected seat')
+
+  swapKeys(exclamation, option)
+  swapKeys(question, control)
+
+  const hyphen = layer2A.layout.keys.find((item) => item.primary === '-')
+  if (!hyphen || hyphen.primary.codePointAt(0) !== 0x2d) {
+    throw new Error('Missing December Layer 2A hyphen')
+  }
+  applyAssignment(slash, snapshot(hyphen))
+}
+
 const highlightLetterFrequency = true
 
 const frequentLetters = new Set([
@@ -276,5 +311,6 @@ export function createDecemberBoards(): DecemberBoard[] {
     adjustLayer1BPunctuation(board, boards)
     highlightFrequentLetters(board)
   }
+  swapCrossLayerModifiers(boards)
   return boards
 }
