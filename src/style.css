@@ -543,6 +543,10 @@ body {
   font-weight: 800;
 }
 
+.key-label.key-frequency {
+  color: #D00000;
+}
+
 .key-label.key-home.key-fit {
   font-size: 20px;
   letter-spacing: -0.03em;

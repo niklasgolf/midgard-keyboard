@@ -118,12 +118,57 @@ function applyOriginalColemak(board: DecemberBoard): void {
   applyAssignment(key('rh-c0-r1'), space)
 }
 
+function swapKeys(left: KeyboardKeyData, right: KeyboardKeyData): void {
+  const leftAssignment = snapshot(left)
+  const rightAssignment = snapshot(right)
+  applyAssignment(left, rightAssignment)
+  applyAssignment(right, leftAssignment)
+}
+
+function swapSwedishLetters(board: DecemberBoard): void {
+  const keys = new Map(board.layout.keys.map((key) => [key.id, key]))
+  const key = (id: string): KeyboardKeyData => {
+    const found = keys.get(id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  swapKeys(key('rh-c3-r0'), key('lh-c2-r4'))
+  swapKeys(key('rh-c2-r0'), key('lh-c3-r4'))
+  swapKeys(key('rh-c1-r0'), key('lh-c4-r4'))
+
+  if (board.layout.id === 'midgard-1b') {
+    const oWithStroke = key('lh-c4-r4')
+    oWithStroke.primary = 'Ö'
+    oWithStroke.ariaLabel = 'Ö'
+  }
+}
+
+const highlightLetterFrequency = true
+
+const frequentLetters = new Set([
+  'z', 'j', 'q', 'x', 'k', 'v', 'b', 'p', 'g', 'w',
+  'Z', 'J', 'Q', 'X', 'K', 'V', 'B', 'P', 'G', 'W'
+])
+
+function highlightFrequentLetters(board: DecemberBoard): void {
+  if (!highlightLetterFrequency) return
+  for (const key of board.layout.keys) {
+    if (!frequentLetters.has(key.primary)) continue
+    const classes = new Set((key.primaryClassName ?? '').split(' ').filter(Boolean))
+    classes.add('key-frequency')
+    key.primaryClassName = [...classes].join(' ')
+  }
+}
+
 export function createDecemberBoards(): DecemberBoard[] {
   const boards = structuredClone(midgardBoards) as DecemberBoard[]
   for (const board of boards) {
     if (board.layout.id !== 'midgard-1a' && board.layout.id !== 'midgard-1b') continue
     board.description = 'Colemak - Original'
     applyOriginalColemak(board)
+    swapSwedishLetters(board)
+    highlightFrequentLetters(board)
   }
   return boards
 }
