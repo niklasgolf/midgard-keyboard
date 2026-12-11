@@ -1,11 +1,11 @@
-import type { MidgardBoard } from './decemberLayers.ts'
+import type { DecemberBoard } from './decemberLayers.ts'
 import { createDecemberBoards } from './decemberLayers.ts'
 import { midgardBoards } from './midgardLayers.ts'
 
 export type KeyboardVersion = {
   id: string
   label: string
-  boards: MidgardBoard[]
+  boards: DecemberBoard[]
 }
 
 export const keyboardVersions: KeyboardVersion[] = [

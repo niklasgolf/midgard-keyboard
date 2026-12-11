@@ -67,7 +67,7 @@ function setSelectedVersion(nav: HTMLElement, id: string): void {
 
 function renderVersion(grid: HTMLElement, id: string): void {
   const boards = keyboardVersion(id).boards
-  grid.replaceChildren(...boards.map((board) => createKeyboardPanel(board.title, board.layout)))
+  grid.replaceChildren(...boards.map((board) => createKeyboardPanel(board.title, board.layout, board.description)))
 }
 
 function createHeader(nav: HTMLElement): HTMLElement {

@@ -5,7 +5,11 @@ import type {
   KeyboardLayout
 } from './KeyboardKey.ts'
 
-export function createKeyboardPanel(title: string, layout: KeyboardLayout): HTMLElement {
+export function createKeyboardPanel(
+  title: string,
+  layout: KeyboardLayout,
+  description = 'Colemak QBZHMK - ARST NEIO'
+): HTMLElement {
   const panel = document.createElement('section')
   panel.className = 'panel'
   panel.dataset.panel = layout.id
@@ -18,7 +22,7 @@ export function createKeyboardPanel(title: string, layout: KeyboardLayout): HTML
 
   const meta = document.createElement('p')
   meta.className = 'panel-meta'
-  meta.textContent = 'Colemak QBZHMK - ARST NEIO'
+  meta.textContent = description
 
   head.append(heading, meta)
 

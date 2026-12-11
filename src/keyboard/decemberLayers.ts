@@ -1,7 +1,129 @@
+import type { KeyboardKeyData, KeyLabel, LabelPlacement } from './KeyboardKey.ts'
 import { midgardBoards } from './midgardLayers.ts'
 
 export type MidgardBoard = (typeof midgardBoards)[number]
+export type DecemberBoard = MidgardBoard & { description?: string }
 
-export function createDecemberBoards(): MidgardBoard[] {
-  return structuredClone(midgardBoards)
+type KeyAssignmentSnapshot = {
+  primary: string
+  primarySize?: number
+  primaryPlacement?: LabelPlacement
+  primaryClassName?: string
+  secondary?: KeyLabel[]
+  variant?: KeyboardKeyData['variant']
+  className?: string
+  ariaLabel?: string
+  note?: string
+}
+
+const assignmentFields = [
+  'primary',
+  'primarySize',
+  'primaryPlacement',
+  'primaryClassName',
+  'secondary',
+  'variant',
+  'className',
+  'ariaLabel',
+  'note'
+] as const
+
+function snapshot(key: KeyboardKeyData): KeyAssignmentSnapshot {
+  return {
+    primary: key.primary,
+    primarySize: key.primarySize,
+    primaryPlacement: key.primaryPlacement,
+    primaryClassName: key.primaryClassName,
+    secondary: key.secondary ? structuredClone(key.secondary) : undefined,
+    variant: key.variant,
+    className: key.className,
+    ariaLabel: key.ariaLabel,
+    note: key.note
+  }
+}
+
+function applyAssignment(key: KeyboardKeyData, assignment: KeyAssignmentSnapshot): void {
+  for (const field of assignmentFields) {
+    const value = assignment[field]
+    if (value === undefined) {
+      delete key[field]
+    } else {
+      key[field] = value as never
+    }
+  }
+}
+
+function setSymbol(key: KeyboardKeyData, text: string, color: string): void {
+  applyAssignment(key, {
+    primary: text,
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: color,
+    ariaLabel: text
+  })
+}
+
+function applyOriginalColemak(board: DecemberBoard): void {
+  const keys = new Map(board.layout.keys.map((key) => [key.id, key]))
+  const key = (id: string): KeyboardKeyData => {
+    const found = keys.get(id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const lower = board.layout.id === 'midgard-1a'
+  const letter = (text: string): string => lower ? text.toLowerCase() : text
+
+  const command = snapshot(key('lh-c1-r3'))
+  const space = snapshot(key('rh-c4-r3'))
+
+  const letters: Record<string, string> = {
+    'lh-c1-r1': letter('Q'),
+    'lh-c2-r1': letter('W'),
+    'lh-c3-r1': letter('F'),
+    'lh-c4-r1': letter('P'),
+    'lh-c5-r1': letter('B'),
+    'lh-c1-r2': letter('A'),
+    'lh-c2-r2': letter('R'),
+    'lh-c3-r2': letter('S'),
+    'lh-c4-r2': letter('T'),
+    'lh-c5-r2': letter('G'),
+    'lh-c1-r3': letter('Z'),
+    'lh-c2-r3': letter('X'),
+    'lh-c3-r3': letter('C'),
+    'lh-c4-r3': letter('D'),
+    'lh-c5-r3': letter('V'),
+    'rh-c5-r1': letter('J'),
+    'rh-c4-r1': letter('L'),
+    'rh-c3-r1': letter('U'),
+    'rh-c2-r1': letter('Y'),
+    'rh-c5-r2': letter('M'),
+    'rh-c4-r2': letter('N'),
+    'rh-c3-r2': letter('E'),
+    'rh-c2-r2': letter('I'),
+    'rh-c1-r2': letter('O'),
+    'rh-c5-r3': letter('K'),
+    'rh-c4-r3': letter('H')
+  }
+
+  for (const [id, text] of Object.entries(letters)) {
+    setSymbol(key(id), text, 'key-blue')
+  }
+
+  setSymbol(key('rh-c1-r1'), lower ? ';' : ':', 'key-orange')
+  setSymbol(key('rh-c3-r3'), ',', 'key-orange')
+  setSymbol(key('rh-c2-r3'), '.', 'key-orange')
+  setSymbol(key('rh-c1-r3'), '/', 'key-orange')
+  applyAssignment(key('lh-c0-r1'), command)
+  applyAssignment(key('rh-c0-r1'), space)
+}
+
+export function createDecemberBoards(): DecemberBoard[] {
+  const boards = structuredClone(midgardBoards) as DecemberBoard[]
+  for (const board of boards) {
+    if (board.layout.id !== 'midgard-1a' && board.layout.id !== 'midgard-1b') continue
+    board.description = 'Colemak - Original'
+    applyOriginalColemak(board)
+  }
+  return boards
 }
