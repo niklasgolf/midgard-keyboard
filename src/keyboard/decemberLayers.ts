@@ -226,6 +226,23 @@ function swapSymbolsAndModifiers(board: DecemberBoard): void {
   swapKeys(key('rh-c0-r0'), key('lh-c2-r0'))
 }
 
+function adjustLayer1BPunctuation(board: DecemberBoard, boards: DecemberBoard[]): void {
+  if (board.layout.id !== 'midgard-1b') return
+  const keys = new Map(board.layout.keys.map((key) => [key.id, key]))
+  const key = (id: string): KeyboardKeyData => {
+    const found = keys.get(id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  swapKeys(key('rh-c5-r1'), key('lh-thumb-layer'))
+
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  const semicolon = layer2B?.layout.keys.find((item) => item.primary === ';')
+  if (!semicolon) throw new Error('Missing December Layer 2B semicolon')
+  applyAssignment(key('lh-c5-r1'), snapshot(semicolon))
+}
+
 const highlightLetterFrequency = true
 
 const frequentLetters = new Set([
@@ -256,6 +273,7 @@ export function createDecemberBoards(): DecemberBoard[] {
     swapHBackspaceAndReturn(board)
     swapSpaceTabAndEscape(board)
     swapSymbolsAndModifiers(board)
+    adjustLayer1BPunctuation(board, boards)
     highlightFrequentLetters(board)
   }
   return boards
