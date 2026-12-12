@@ -1655,6 +1655,87 @@ function swapDecemberGreenSymbols(boards: DecemberBoard[]): void {
   }
 }
 
+function swapDecemberPunctuation(boards: DecemberBoard[]): void {
+  const pairs: [string, string, string, number, string, string, number][] = [
+    ['midgard-1a', 'lh-c0-r3', '!', 0x21, 'rh-c0-r2', '.', 0x2e],
+    ['midgard-1b', 'lh-c0-r3', '?', 0x3f, 'rh-c0-r1', '"', 0x22]
+  ]
+
+  for (const [id, leftId, leftSymbol, leftPoint, rightId, rightSymbol, rightPoint] of pairs) {
+    const board = boards.find((item) => item.layout.id === id)
+    if (!board) throw new Error(`Missing December board: ${id}`)
+    const key = (seat: string): KeyboardKeyData => {
+      const found = board.layout.keys.find((item) => item.id === seat)
+      if (!found) throw new Error(`Missing December key: ${seat}`)
+      return found
+    }
+    const green = (item: KeyboardKeyData, symbol: string, point: number): boolean =>
+      item.primary === symbol &&
+      item.primary.codePointAt(0) === point &&
+      (item.className?.split(' ').includes('key-green') ?? false)
+
+    const left = key(leftId)
+    const right = key(rightId)
+    if (!green(left, leftSymbol, leftPoint) || !green(right, rightSymbol, rightPoint)) {
+      throw new Error(`December ${id} green punctuation is not in the expected seats`)
+    }
+    swapKeys(left, right)
+  }
+}
+
+function swapLayer1APeriodAndExclamation(boards: DecemberBoard[]): void {
+  const layer1A = boards.find((item) => item.layout.id === 'midgard-1a')
+  if (!layer1A) throw new Error('Missing December Layer 1A')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer1A.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const green = (item: KeyboardKeyData, symbol: string, point: number): boolean =>
+    item.primary === symbol &&
+    item.primary.codePointAt(0) === point &&
+    (item.className?.split(' ').includes('key-green') ?? false)
+
+  const period = key('lh-c0-r3')
+  const exclamation = key('rh-c0-r2')
+  if (key('lh-c1-r3').primary !== 'z' || !green(period, '.', 0x2e)) {
+    throw new Error('December Layer 1A period is not directly to the left of z')
+  }
+  if (key('rh-c1-r2').primary !== 'o' || !green(exclamation, '!', 0x21)) {
+    throw new Error('December Layer 1A exclamation mark is not directly to the right of o')
+  }
+  swapKeys(period, exclamation)
+}
+
+function swapLayer1AExclamationAndApostrophe(boards: DecemberBoard[]): void {
+  const layer1A = boards.find((item) => item.layout.id === 'midgard-1a')
+  if (!layer1A) throw new Error('Missing December Layer 1A')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer1A.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const green = (item: KeyboardKeyData, symbol: string, point: number): boolean =>
+    item.primary === symbol &&
+    item.primary.codePointAt(0) === point &&
+    (item.className?.split(' ').includes('key-green') ?? false)
+
+  const exclamation = key('lh-c0-r3')
+  const apostrophe = key('rh-c0-r1')
+  if (key('lh-c1-r3').primary !== 'z' || !green(exclamation, '!', 0x21)) {
+    throw new Error('December Layer 1A exclamation mark is not directly to the left of z')
+  }
+  if (key('rh-c1-r1').primary !== 'g' || !green(apostrophe, "'", 0x27)) {
+    throw new Error('December Layer 1A apostrophe is not directly to the right of g')
+  }
+  if (key('rh-c1-r2').primary !== 'o' || !green(key('rh-c0-r2'), '.', 0x2e)) {
+    throw new Error('December Layer 1A period is not directly to the right of o')
+  }
+  swapKeys(exclamation, apostrophe)
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1771,5 +1852,8 @@ export function createDecemberBoards(): DecemberBoard[] {
   clearLayer2BOuterColumns(boards)
   replaceLayer2BUndo(boards)
   swapDecemberGreenSymbols(boards)
+  swapDecemberPunctuation(boards)
+  swapLayer1APeriodAndExclamation(boards)
+  swapLayer1AExclamationAndApostrophe(boards)
   return boards
 }
