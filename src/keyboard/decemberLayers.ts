@@ -2219,6 +2219,9 @@ export function createDecemberBoards(): DecemberBoard[] {
   clearLayer1BRightTopRow(boards)
   assignLayer2ASystemIcons(boards)
   clearLayer2BRightPlaceholders(boards)
+  moveLayer2BCommandBackspace(boards)
+  moveLayer2BOptionForwardDelete(boards)
+  moveLayer2BForwardDelete(boards)
   return boards
 }
 
@@ -2313,4 +2316,192 @@ function clearLayer2BRightPlaceholders(boards: DecemberBoard[]): void {
 
   const blank = snapshot(donor)
   for (const target of [up, right, left, colon]) applyAssignment(target, blank)
+}
+
+function moveLayer2BCommandBackspace(boards: DecemberBoard[]): void {
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2B) throw new Error('Missing December Layer 2B')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const shortcut = (item: KeyboardKeyData, glyph: string, note: string): boolean =>
+    item.primary === '⌫' &&
+    item.primary.codePointAt(0) === 0x232b &&
+    item.secondary?.length === 1 &&
+    item.secondary[0]?.text === glyph &&
+    item.secondary[0]?.placement === 'top' &&
+    item.secondary[0]?.size === 15 &&
+    item.primaryPlacement === 'bottom' &&
+    item.primarySize === 22 &&
+    item.className === 'key-blue key-shortcut' &&
+    item.note === note &&
+    !item.icon
+
+  const command = key('rh-c4-r1')
+  const option = key('rh-c4-r2')
+  const destination = key('rh-c3-r2')
+  const emptyPurple =
+    destination.primary === '' &&
+    destination.className === 'key-purple' &&
+    !destination.secondary?.length &&
+    !destination.primaryClassName &&
+    !destination.icon
+  if (!shortcut(command, '⌘', 'Delete to start of line') || command.y >= option.y || command.x !== option.x) {
+    throw new Error('December Layer 2B Command Backspace is not directly above Option Backspace')
+  }
+  if (!shortcut(option, '⌥', 'Delete previous word')) {
+    throw new Error('December Layer 2B Option Backspace is not in its expected seat')
+  }
+  if (!emptyPurple || destination.y !== option.y || destination.x <= option.x) {
+    throw new Error('December Layer 2B key to the right of Option Backspace is not an empty purple key')
+  }
+
+  const optionBefore = snapshot(option)
+  swapKeys(command, destination)
+  const optionAfter = snapshot(option)
+  if (JSON.stringify(optionBefore) !== JSON.stringify(optionAfter)) {
+    throw new Error('December Layer 2B Option Backspace changed')
+  }
+}
+
+function moveLayer2BOptionForwardDelete(boards: DecemberBoard[]): void {
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2B) throw new Error('Missing December Layer 2B')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const backspace = (item: KeyboardKeyData, glyph: string, note: string): boolean =>
+    item.primary === '⌫' &&
+    item.primary.codePointAt(0) === 0x232b &&
+    item.secondary?.length === 1 &&
+    item.secondary[0]?.text === glyph &&
+    item.className === 'key-blue key-shortcut' &&
+    item.note === note &&
+    !item.icon
+  const forward = (item: KeyboardKeyData, glyph: string | undefined, note: string | undefined): boolean =>
+    item.primary === '⌦' &&
+    item.primary.codePointAt(0) === 0x2326 &&
+    (glyph === undefined
+      ? !item.secondary?.length
+      : item.secondary?.length === 1 &&
+        item.secondary[0]?.text === glyph &&
+        item.secondary[0]?.placement === 'top' &&
+        item.secondary[0]?.size === 15 &&
+        item.primaryPlacement === 'bottom' &&
+        item.primarySize === 22 &&
+        item.className === 'key-blue key-shortcut') &&
+    item.note === note &&
+    !item.icon
+
+  const command = key('rh-c3-r2')
+  const optionBackspace = key('rh-c4-r2')
+  const optionDelete = key('rh-c3-r3')
+  const forwardDelete = key('rh-c2-r3')
+  const destination = key('rh-c2-r2')
+  const emptyPurple =
+    destination.primary === '' &&
+    destination.className === 'key-purple' &&
+    !destination.secondary?.length &&
+    !destination.primaryClassName &&
+    !destination.icon
+  const besideCommand = layer2B.layout.keys.some((item) =>
+    item.y === command.y && item.x > command.x && item.x < destination.x
+  )
+  if (!backspace(command, '⌘', 'Delete to start of line')) {
+    throw new Error('December Layer 2B Command Backspace is not in its expected seat')
+  }
+  if (!backspace(optionBackspace, '⌥', 'Delete previous word')) {
+    throw new Error('December Layer 2B Option Backspace is not in its expected seat')
+  }
+  if (!forward(optionDelete, '⌥', 'Delete next word') || optionDelete.x !== command.x || optionDelete.y <= command.y) {
+    throw new Error('December Layer 2B Option Forward Delete is not directly below Command Backspace')
+  }
+  if (!forward(forwardDelete, undefined, undefined) || forwardDelete.ariaLabel !== 'forward delete') {
+    throw new Error('December Layer 2B Forward Delete is not in its expected seat')
+  }
+  if (!emptyPurple || destination.y !== command.y || destination.x <= command.x || besideCommand) {
+    throw new Error('December Layer 2B key to the right of Command Backspace is not an empty purple key')
+  }
+
+  const preserved = [command, optionBackspace, forwardDelete].map(snapshot)
+  swapKeys(optionDelete, destination)
+  const after = [command, optionBackspace, forwardDelete].map(snapshot)
+  if (JSON.stringify(preserved) !== JSON.stringify(after)) {
+    throw new Error('December Layer 2B deletion keys changed')
+  }
+}
+
+function moveLayer2BForwardDelete(boards: DecemberBoard[]): void {
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2B) throw new Error('Missing December Layer 2B')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const backspace = (item: KeyboardKeyData, glyph: string, note: string): boolean =>
+    item.primary === '⌫' &&
+    item.primary.codePointAt(0) === 0x232b &&
+    item.secondary?.length === 1 &&
+    item.secondary[0]?.text === glyph &&
+    item.className === 'key-blue key-shortcut' &&
+    item.note === note &&
+    !item.icon
+  const optionForward = (item: KeyboardKeyData): boolean =>
+    item.primary === '⌦' &&
+    item.primary.codePointAt(0) === 0x2326 &&
+    item.secondary?.length === 1 &&
+    item.secondary[0]?.text === '⌥' &&
+    item.className === 'key-blue key-shortcut' &&
+    item.note === 'Delete next word' &&
+    !item.icon
+  const forwardDeleteKey = (item: KeyboardKeyData): boolean =>
+    item.primary === '⌦' &&
+    item.primary.codePointAt(0) === 0x2326 &&
+    !item.secondary?.length &&
+    item.className === 'key-blue' &&
+    item.ariaLabel === 'forward delete' &&
+    !item.icon
+
+  const optionBackspace = key('rh-c4-r2')
+  const command = key('rh-c3-r2')
+  const optionDelete = key('rh-c2-r2')
+  const forwardDelete = key('rh-c2-r3')
+  const destination = key('rh-c1-r2')
+  const emptyPurple =
+    destination.primary === '' &&
+    destination.className === 'key-purple' &&
+    !destination.secondary?.length &&
+    !destination.primaryClassName &&
+    !destination.icon
+  const between = layer2B.layout.keys.some((item) => item.x > optionDelete.x && item.x < destination.x)
+  if (!backspace(optionBackspace, '⌥', 'Delete previous word') || !backspace(command, '⌘', 'Delete to start of line')) {
+    throw new Error('December Layer 2B backspace keys are not in their expected seats')
+  }
+  if (!optionForward(optionDelete)) {
+    throw new Error('December Layer 2B Option Forward Delete is not in its expected seat')
+  }
+  if (!forwardDeleteKey(forwardDelete) || forwardDelete.x !== optionDelete.x || forwardDelete.y <= optionDelete.y) {
+    throw new Error('December Layer 2B Forward Delete is not directly below Option Forward Delete')
+  }
+  if (!emptyPurple || destination.x <= optionDelete.x || between) {
+    throw new Error('December Layer 2B key to the right of Option Forward Delete is not an empty purple key')
+  }
+  if (!(optionBackspace.x < command.x && command.x < optionDelete.x && optionDelete.x < destination.x)) {
+    throw new Error('December Layer 2B deletion home row is not ordered left to right')
+  }
+
+  const preserved = [optionBackspace, command, optionDelete].map(snapshot)
+  swapKeys(forwardDelete, destination)
+  const after = [optionBackspace, command, optionDelete].map(snapshot)
+  if (JSON.stringify(preserved) !== JSON.stringify(after)) {
+    throw new Error('December Layer 2B deletion keys changed')
+  }
 }
