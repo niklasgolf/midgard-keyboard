@@ -532,6 +532,42 @@ function swapAcuteAndCommand(boards: DecemberBoard[]): void {
   swapKeys(acute, command)
 }
 
+function moveFunctionKeysToLayer1A(boards: DecemberBoard[]): void {
+  const layer1A = boards.find((item) => item.layout.id === 'midgard-1a')
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer1A || !layer2B) throw new Error('Missing December layer')
+
+  const key = (board: DecemberBoard, id: string): KeyboardKeyData => {
+    const found = board.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const pairs: [string, string, string, string][] = [
+    ['lh-c0-r0', 'lh-c0-r1', 'command', 'F1'],
+    ['lh-c1-r0', 'lh-c1-r0', '⌘\n⌥\n⌃', 'F2'],
+    ['lh-c2-r0', 'lh-c2-r0', '⌘\n⌥\n⌃', 'F3'],
+    ['lh-c3-r0', 'lh-c3-r0', '/', 'F4'],
+    ['lh-c4-r0', 'lh-c4-r0', 'option', 'F5'],
+    ['lh-c5-r0', 'lh-c5-r0', 'control', 'F6'],
+    ['rh-c5-r0', 'rh-c5-r0', 'control', 'F7'],
+    ['rh-c4-r0', 'rh-c4-r0', 'option', 'F8'],
+    ['rh-c3-r0', 'rh-c3-r0', '←', 'F9'],
+    ['rh-c2-r0', 'rh-c2-r0', '↑', 'F10'],
+    ['rh-c1-r0', 'rh-c1-r0', '↓', 'F11'],
+    ['rh-c0-r0', 'rh-c0-r1', '⌘\n⌥\n⌃', 'F12']
+  ]
+
+  for (const [seat1A, seat2B, displaced, label] of pairs) {
+    const from1A = key(layer1A, seat1A)
+    const from2B = key(layer2B, seat2B)
+    if (from1A.primary !== displaced || from2B.primary !== label) {
+      throw new Error(`December function key is not in the expected seat: ${label}`)
+    }
+    swapKeys(from1A, from2B)
+  }
+}
+
 const highlightLetterFrequency = true
 
 const frequentLetters = new Set([
@@ -576,5 +612,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   replaceLayer1AOperators(boards)
   replaceLayer1BOperators(boards)
   swapAcuteAndCommand(boards)
+  moveFunctionKeysToLayer1A(boards)
   return boards
 }
