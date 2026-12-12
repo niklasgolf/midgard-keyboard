@@ -901,6 +901,52 @@ function swapLayer2APercentAndPermille(boards: DecemberBoard[]): void {
   swapKeys(permille, percent)
 }
 
+function swapLayer2ASymbolsAndModifiers(boards: DecemberBoard[]): void {
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  if (!layer2A) throw new Error('Missing December Layer 2A')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2A.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const yellow = (item: KeyboardKeyData, name: string, glyph: string): boolean =>
+    item.primary === name &&
+    item.secondary?.[0]?.text === glyph &&
+    (item.className?.split(' ').includes('key-yellow') ?? false)
+
+  const percent = key('rh-c0-r0')
+  const command = key('lh-c1-r3')
+  if (percent.primary !== '%' || percent.primary.codePointAt(0) !== 0x25 || !percent.className?.split(' ').includes('key-blue')) {
+    throw new Error('December Layer 2A percent sign is not in the upper-right corner')
+  }
+  if (!yellow(command, 'command', '⌘')) {
+    throw new Error('December Layer 2A command is not on the left-hand side')
+  }
+  swapKeys(percent, command)
+
+  const slash = key('lh-c0-r1')
+  const option = key('lh-c0-r2')
+  if (slash.primary !== '/' || slash.primary.codePointAt(0) !== 0x2f || !slash.className?.split(' ').includes('key-blue')) {
+    throw new Error('December Layer 2A slash is not in the outermost left column')
+  }
+  if (!yellow(option, 'option', '⌥')) {
+    throw new Error('December Layer 2A option is not directly below the slash')
+  }
+  swapKeys(slash, option)
+
+  const permille = key('rh-c0-r1')
+  const control = key('lh-c0-r3')
+  if (permille.primary !== '‰' || permille.primary.codePointAt(0) !== 0x2030 || !permille.className?.split(' ').includes('key-pink')) {
+    throw new Error('December Layer 2A per mille sign is not on the right-hand side')
+  }
+  if (!yellow(control, 'control', '⌃')) {
+    throw new Error('December Layer 2A control is not at the bottom of the outermost left column')
+  }
+  swapKeys(permille, control)
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -997,5 +1043,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapLayer2BUpAndDown(boards)
   swapLayer2BPageKeys(boards)
   swapLayer2APercentAndPermille(boards)
+  swapLayer2ASymbolsAndModifiers(boards)
   return boards
 }
