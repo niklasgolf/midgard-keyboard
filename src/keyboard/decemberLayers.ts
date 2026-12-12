@@ -709,6 +709,31 @@ function swapLayer2AAtAndPermille(boards: DecemberBoard[]): void {
   swapKeys(at, permille)
 }
 
+function swapLayer2APermilleAndModifier(boards: DecemberBoard[]): void {
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  if (!layer2A) throw new Error('Missing December Layer 2A')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2A.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const question = key('rh-c5-r0')
+  const permille = key('rh-c5-r1')
+  const modifier = key('rh-c0-r0')
+  if (question.primary !== '?') {
+    throw new Error('December Layer 2A question mark is not in the expected seat')
+  }
+  if (permille.primary !== '‰' || permille.primary.codePointAt(0) !== 0x2030 || !permille.className?.split(' ').includes('key-pink')) {
+    throw new Error('December Layer 2A per mille sign is not directly below the question mark')
+  }
+  if (modifier.primary !== '⌘\n⌥\n⌃' || !modifier.className?.split(' ').includes('key-yellow')) {
+    throw new Error('December Layer 2A combined modifier is not in the upper-right corner')
+  }
+  swapKeys(permille, modifier)
+}
+
 function colorDecemberSpaceKeys(boards: DecemberBoard[]): void {
   for (const id of ['midgard-1a', 'midgard-1b', 'midgard-2a', 'midgard-2b']) {
     const board = boards.find((item) => item.layout.id === id)
@@ -763,8 +788,8 @@ function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
 const highlightLetterFrequency = true
 
 const frequentLetters = new Set([
-  'z', 'j', 'q', 'x', 'k', 'v', 'b', 'w', 'å', 'ä', 'ö',
-  'Z', 'J', 'Q', 'X', 'K', 'V', 'B', 'W', 'Å', 'Ä', 'Ö'
+  'z', 'j', 'q', 'x', 'k', 'v', 'b', 'å', 'ä', 'ö',
+  'Z', 'J', 'Q', 'X', 'K', 'V', 'B', 'Å', 'Ä', 'Ö'
 ])
 
 function highlightFrequentLetters(board: DecemberBoard): void {
@@ -810,6 +835,7 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapLayer2BControls(boards)
   replaceLayer2BOperators(boards)
   swapLayer2AAtAndPermille(boards)
+  swapLayer2APermilleAndModifier(boards)
   colorDecemberSpaceKeys(boards)
   return boards
 }
