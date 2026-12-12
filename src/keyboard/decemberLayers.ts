@@ -1262,6 +1262,37 @@ function swapDecemberShifts(boards: DecemberBoard[]): void {
   }
 }
 
+function replaceDecemberThumbKeys(boards: DecemberBoard[]): void {
+  const layer1A = boards.find((item) => item.layout.id === 'midgard-1a')
+  const donor = layer1A?.layout.keys.find((item) => item.primary === 'F1' && item.className?.split(' ').includes('key-purple') && item.primaryClassName?.split(' ').includes('key-fit'))
+  if (!donor) throw new Error('Missing December F1 styling')
+
+  const seats = ['lh-thumb-shift', 'lh-thumb-ctrl', 'rh-thumb-alt', 'rh-thumb-space']
+  for (const id of ['midgard-1a', 'midgard-1b', 'midgard-2a', 'midgard-2b']) {
+    const board = boards.find((item) => item.layout.id === id)
+    if (!board) throw new Error(`Missing December board: ${id}`)
+    const key = (seat: string): KeyboardKeyData => {
+      const found = board.layout.keys.find((item) => item.id === seat)
+      if (!found) throw new Error(`Missing December key: ${seat}`)
+      return found
+    }
+
+    const leftShift = key('lh-thumb-layer')
+    const rightShift = key('rh-thumb-mod')
+    const isShift = (item: KeyboardKeyData): boolean =>
+      item.primary === 'shift' &&
+      item.secondary?.[0]?.text === '↑' &&
+      (item.className?.split(' ').includes('key-yellow') ?? false)
+    if (!isShift(leftShift) || !isShift(rightShift)) {
+      throw new Error(`December ${id} shift keys are not outside the thumb row`)
+    }
+    if (key('lh-thumb-ctrl').primary !== 'layer' || key('rh-thumb-alt').primary !== 'layer') {
+      throw new Error(`December ${id} layer keys are not between the shift keys`)
+    }
+    for (const seat of seats) applyAssignment(key(seat), snapshot(donor))
+  }
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1368,5 +1399,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   colorDecemberLayer2ASymbols(boards)
   swapDecemberOperators(boards)
   swapDecemberShifts(boards)
+  replaceDecemberThumbKeys(boards)
   return boards
 }
