@@ -1626,6 +1626,35 @@ function replaceLayer2BUndo(boards: DecemberBoard[]): void {
   }
 }
 
+function swapDecemberGreenSymbols(boards: DecemberBoard[]): void {
+  const pairs: [string, string, number, string, number][] = [
+    ['midgard-1a', '-', 0x2d, "'", 0x27],
+    ['midgard-2a', '-', 0x2d, '/', 0x2f],
+    ['midgard-1b', '_', 0x5f, '"', 0x22]
+  ]
+
+  for (const [id, rightSymbol, rightPoint, leftSymbol, leftPoint] of pairs) {
+    const board = boards.find((item) => item.layout.id === id)
+    if (!board) throw new Error(`Missing December board: ${id}`)
+    const key = (seat: string): KeyboardKeyData => {
+      const found = board.layout.keys.find((item) => item.id === seat)
+      if (!found) throw new Error(`Missing December key: ${seat}`)
+      return found
+    }
+    const green = (item: KeyboardKeyData, symbol: string, point: number): boolean =>
+      item.primary === symbol &&
+      item.primary.codePointAt(0) === point &&
+      (item.className?.split(' ').includes('key-green') ?? false)
+
+    const right = key('rh-c0-r1')
+    const left = key('lh-c0-r2')
+    if (!green(right, rightSymbol, rightPoint) || !green(left, leftSymbol, leftPoint)) {
+      throw new Error(`December ${id} green symbols are not in the expected seats`)
+    }
+    swapKeys(right, left)
+  }
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1741,5 +1770,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   clearLayer2PurplePlaceholders(boards)
   clearLayer2BOuterColumns(boards)
   replaceLayer2BUndo(boards)
+  swapDecemberGreenSymbols(boards)
   return boards
 }
