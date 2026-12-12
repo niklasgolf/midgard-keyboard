@@ -1436,6 +1436,40 @@ function replaceLayer2BOuterShifts(boards: DecemberBoard[]): void {
   applyAssignment(aboveO, snapshot(rightShift))
 }
 
+function replaceLayer2BOuterFunctionKeys(boards: DecemberBoard[]): void {
+  const layer1A = boards.find((item) => item.layout.id === 'midgard-1a')
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer1A || !layer2B) throw new Error('Missing December layer')
+
+  const donor = layer1A.layout.keys.find((item) => item.primary === 'F1' && item.className?.split(' ').includes('key-purple') && item.primaryClassName?.split(' ').includes('key-fit'))
+  if (!donor) throw new Error('Missing December F1 styling')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const isShift = (item: KeyboardKeyData): boolean =>
+    item.primary === 'shift' &&
+    item.secondary?.[0]?.text === '↑' &&
+    (item.className?.split(' ').includes('key-yellow') ?? false)
+
+  const leftShift = key('lh-c1-r0')
+  const rightShift = key('rh-c1-r0')
+  const left = key('lh-c0-r0')
+  const right = key('rh-c0-r0')
+  if (!isShift(leftShift) || left.primary !== '⌘\n⌥\n⌃') {
+    throw new Error('December Layer 2B combined modifier is not directly left of the top-row Shift')
+  }
+  if (!isShift(rightShift) || right.primary !== '↑' || !right.className?.split(' ').includes('key-red')) {
+    throw new Error('December Layer 2B up arrow is not directly right of the top-row Shift')
+  }
+
+  applyAssignment(left, snapshot(donor))
+  applyAssignment(right, snapshot(donor))
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1546,5 +1580,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   replaceDecemberLayerSelectors(boards)
   arrangeLayer2BModifiers(boards)
   replaceLayer2BOuterShifts(boards)
+  replaceLayer2BOuterFunctionKeys(boards)
   return boards
 }
