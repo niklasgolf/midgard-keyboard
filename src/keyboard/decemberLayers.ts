@@ -361,6 +361,39 @@ function swapLayer1APeriodAndComma(boards: DecemberBoard[]): void {
   swapKeys(comma, control)
 }
 
+function exchangeLayer1BOuterColumns(boards: DecemberBoard[]): void {
+  const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
+  if (!layer1B) throw new Error('Missing December Layer 1B')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer1B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const pairs: [string, string, string, string][] = [
+    ['lh-c0-r0', 'rh-c0-r0', '⌘\n⌥\n⌃', '—'],
+    ['lh-c0-r1', 'rh-c0-r1', 'command', '-'],
+    ['lh-c0-r2', 'rh-c0-r2', 'option', '!'],
+    ['lh-c0-r3', 'rh-c0-r3', 'control', '?']
+  ]
+
+  for (const [leftId, rightId, modifier, symbol] of pairs) {
+    const left = key(leftId)
+    const right = key(rightId)
+    if (left.primary !== modifier || right.primary !== symbol) {
+      throw new Error(`December Layer 1B outer column is not in the expected seat: ${leftId}`)
+    }
+    if (symbol === '—' && right.primary.codePointAt(0) !== 0x2014) {
+      throw new Error('December Layer 1B em dash is not U+2014')
+    }
+    if (symbol === '-' && right.primary.codePointAt(0) !== 0x2d) {
+      throw new Error('December Layer 1B hyphen is not U+002D')
+    }
+    swapKeys(left, right)
+  }
+}
+
 const highlightLetterFrequency = true
 
 const frequentLetters = new Set([
@@ -398,5 +431,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   colorOuterRightColumn(boards)
   exchangeLayer1AOuterColumns(boards)
   swapLayer1APeriodAndComma(boards)
+  exchangeLayer1BOuterColumns(boards)
   return boards
 }
