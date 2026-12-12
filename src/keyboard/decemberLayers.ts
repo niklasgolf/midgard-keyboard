@@ -419,6 +419,40 @@ function swapLayer1BColonAndSemicolon(boards: DecemberBoard[]): void {
   swapKeys(semicolon, control)
 }
 
+function swapCommandsWithDashAndUnderscore(boards: DecemberBoard[]): void {
+  const layer1A = boards.find((item) => item.layout.id === 'midgard-1a')
+  const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer1A || !layer1B || !layer2B) throw new Error('Missing December layer')
+
+  const key = (board: DecemberBoard, id: string): KeyboardKeyData => {
+    const found = board.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const hyphen = key(layer1B, 'lh-c0-r1')
+  const commandOn1A = key(layer1A, 'rh-c0-r1')
+  if (hyphen.primary !== '-' || hyphen.primary.codePointAt(0) !== 0x2d) {
+    throw new Error('December Layer 1B hyphen is not in the expected seat')
+  }
+  if (commandOn1A.primary !== 'command') {
+    throw new Error('December Layer 1A command is not in the expected seat')
+  }
+  swapKeys(hyphen, commandOn1A)
+
+  const underscores = layer2B.layout.keys.filter((item) => item.primary === '_')
+  const underscore = underscores[0]
+  const commandOn1B = key(layer1B, 'rh-c0-r1')
+  if (underscores.length !== 1 || !underscore || underscore.primary.codePointAt(0) !== 0x5f) {
+    throw new Error('December Layer 2B underscore is not in the expected seat')
+  }
+  if (commandOn1B.primary !== 'command') {
+    throw new Error('December Layer 1B command is not in the expected seat')
+  }
+  swapKeys(underscore, commandOn1B)
+}
+
 const highlightLetterFrequency = true
 
 const frequentLetters = new Set([
@@ -458,5 +492,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapLayer1APeriodAndComma(boards)
   exchangeLayer1BOuterColumns(boards)
   swapLayer1BColonAndSemicolon(boards)
+  swapCommandsWithDashAndUnderscore(boards)
   return boards
 }
