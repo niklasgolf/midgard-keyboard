@@ -288,11 +288,32 @@ function swapCrossLayerModifiers(boards: DecemberBoard[]): void {
   swapKeys(emDash, combinedModifier)
 }
 
+const outerRightColumn = ['rh-c0-r0', 'rh-c0-r1', 'rh-c0-r2', 'rh-c0-r3']
+
+const outerRightSymbols: Record<string, string[]> = {
+  'midgard-1a': ['´', '`', "'", '"'],
+  'midgard-1b': ['—', '-', '!', '?']
+}
+
+function colorOuterRightColumn(boards: DecemberBoard[]): void {
+  for (const board of boards) {
+    const symbols = outerRightSymbols[board.layout.id]
+    if (!symbols) continue
+    outerRightColumn.forEach((id, index) => {
+      const key = board.layout.keys.find((item) => item.id === id)
+      if (!key || key.primary !== symbols[index]) {
+        throw new Error(`December outer-column symbol is not in the expected seat: ${id}`)
+      }
+      key.className = 'key-orange'
+    })
+  }
+}
+
 const highlightLetterFrequency = true
 
 const frequentLetters = new Set([
-  'z', 'j', 'q', 'x', 'k', 'v', 'b', 'p', 'g', 'w',
-  'Z', 'J', 'Q', 'X', 'K', 'V', 'B', 'P', 'G', 'W'
+  'z', 'j', 'q', 'x', 'k', 'v', 'b', 'p', 'g', 'w', 'å', 'ä', 'ö',
+  'Z', 'J', 'Q', 'X', 'K', 'V', 'B', 'P', 'G', 'W', 'Å', 'Ä', 'Ö'
 ])
 
 function highlightFrequentLetters(board: DecemberBoard): void {
@@ -322,5 +343,6 @@ export function createDecemberBoards(): DecemberBoard[] {
     highlightFrequentLetters(board)
   }
   swapCrossLayerModifiers(boards)
+  colorOuterRightColumn(boards)
   return boards
 }
