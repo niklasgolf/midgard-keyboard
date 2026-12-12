@@ -1,4 +1,5 @@
 import './style.css'
+import { createHomeRowModifiersPanel } from './keyboard/HomeRowModifiersPanel.ts'
 import { createKeyboardPanel } from './keyboard/Keyboard.ts'
 import {
   defaultKeyboardVersionId,
@@ -67,7 +68,9 @@ function setSelectedVersion(nav: HTMLElement, id: string): void {
 
 function renderVersion(grid: HTMLElement, id: string): void {
   const boards = keyboardVersion(id).boards
-  grid.replaceChildren(...boards.map((board) => createKeyboardPanel(board.title, board.layout, board.description)))
+  const panels = boards.map((board) => createKeyboardPanel(board.title, board.layout, board.description))
+  if (id === '2027-jan') panels.push(createHomeRowModifiersPanel())
+  grid.replaceChildren(...panels)
 }
 
 function createHeader(nav: HTMLElement): HTMLElement {

@@ -101,6 +101,10 @@ const homeKeyIds = new Set([
   'rh-c1-r2'
 ])
 
+export function renderKeyboardKey(key: KeyboardKeyData, index = 0): HTMLElement {
+  return createKey(key, index)
+}
+
 function createKey(key: KeyboardKeyData, index: number): HTMLElement {
   const el = document.createElement('div')
   const classes = ['key']
