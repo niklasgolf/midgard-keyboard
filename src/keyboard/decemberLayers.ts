@@ -1074,6 +1074,47 @@ function swapLayer2AHyphenAndBullet(boards: DecemberBoard[]): void {
   swapKeys(bullet, modifier)
 }
 
+function colorDecemberPunctuation(boards: DecemberBoard[]): void {
+  const groups: [string, string[]][] = [
+    ['midgard-1a', ['-', '.', ',', '`', "'", '!']],
+    ['midgard-1b', ['_', ':', ';', '´', '"', '?']]
+  ]
+  const points: Record<string, number> = {
+    '-': 0x2d,
+    '.': 0x2e,
+    ',': 0x2c,
+    '`': 0x60,
+    "'": 0x27,
+    '!': 0x21,
+    '_': 0x5f,
+    ':': 0x3a,
+    ';': 0x3b,
+    '´': 0xb4,
+    '"': 0x22,
+    '?': 0x3f
+  }
+
+  for (const [id, symbols] of groups) {
+    const board = boards.find((item) => item.layout.id === id)
+    if (!board) throw new Error(`Missing December board: ${id}`)
+    for (const symbol of symbols) {
+      const matches = board.layout.keys.filter((item) => item.primary === symbol && item.primary.codePointAt(0) === points[symbol])
+      if (matches.length !== 1) throw new Error(`December ${id} does not have one ${symbol} key`)
+      const classes = (matches[0].className ?? '').split(' ').filter(Boolean)
+      const color = classes.indexOf('key-orange')
+      if (color === -1) throw new Error(`December ${id} ${symbol} key is not orange`)
+      classes[color] = 'key-green'
+      matches[0].className = classes.join(' ')
+    }
+  }
+
+  const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
+  const emDash = layer1B?.layout.keys.filter((item) => item.primary.codePointAt(0) === 0x2014) ?? []
+  if (emDash.length !== 1 || !emDash[0].className?.split(' ').includes('key-orange')) {
+    throw new Error('December Layer 1B em dash is not orange')
+  }
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1174,5 +1215,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapLayer2AAtCaretAndModifiers(boards)
   swapLayer2AAmpersandPipeAndBackslash(boards)
   swapLayer2AHyphenAndBullet(boards)
+  colorDecemberPunctuation(boards)
   return boards
 }
