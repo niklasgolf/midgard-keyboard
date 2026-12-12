@@ -336,6 +336,31 @@ function exchangeLayer1AOuterColumns(boards: DecemberBoard[]): void {
   }
 }
 
+function swapLayer1APeriodAndComma(boards: DecemberBoard[]): void {
+  const layer1A = boards.find((item) => item.layout.id === 'midgard-1a')
+  if (!layer1A) throw new Error('Missing December Layer 1A')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer1A.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const period = key('rh-c5-r1')
+  const comma = key('lh-c5-r1')
+  const option = key('rh-c0-r2')
+  const control = key('rh-c0-r3')
+  if (period.primary !== '.' || comma.primary !== ',') {
+    throw new Error('December Layer 1A punctuation is not in the expected seat')
+  }
+  if (option.primary !== 'option' || control.primary !== 'control') {
+    throw new Error('December Layer 1A outer modifiers are not in the expected seat')
+  }
+
+  swapKeys(period, option)
+  swapKeys(comma, control)
+}
+
 const highlightLetterFrequency = true
 
 const frequentLetters = new Set([
@@ -372,5 +397,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapCrossLayerModifiers(boards)
   colorOuterRightColumn(boards)
   exchangeLayer1AOuterColumns(boards)
+  swapLayer1APeriodAndComma(boards)
   return boards
 }
