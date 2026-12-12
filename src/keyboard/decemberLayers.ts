@@ -1586,6 +1586,46 @@ function clearLayer2BOuterColumns(boards: DecemberBoard[]): void {
   }
 }
 
+function replaceLayer2BUndo(boards: DecemberBoard[]): void {
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2B) throw new Error('Missing December Layer 2B')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const has = (item: KeyboardKeyData, color: string): boolean => item.className?.split(' ').includes(color) ?? false
+  const shortcut = (item: KeyboardKeyData, letter: string): boolean =>
+    item.primary === letter &&
+    item.secondary?.[0]?.text === '⌘' &&
+    item.secondary[0].placement === 'top' &&
+    has(item, 'key-blue') &&
+    has(item, 'key-shortcut')
+
+  const up = key('lh-c1-r2')
+  const command = key('lh-c1-r3')
+  const cut = key('lh-c2-r3')
+  if (up.primary !== '↑' || !has(up, 'key-blue')) {
+    throw new Error('December Layer 2B up arrow is not directly above the command key')
+  }
+  if (command.primary !== 'command' || command.secondary?.[0]?.text !== '⌘' || !has(command, 'key-yellow')) {
+    throw new Error('December Layer 2B command is not directly below the up arrow')
+  }
+  if (!shortcut(cut, 'X') || !shortcut(key('lh-c3-r3'), 'C') || !shortcut(key('lh-c4-r3'), 'V')) {
+    throw new Error('December Layer 2B editing shortcuts are not Command X, C, and V')
+  }
+
+  const undo = snapshot(cut)
+  undo.primary = 'Z'
+  undo.ariaLabel = 'Command Z, Undo'
+  undo.note = 'Undo'
+  applyAssignment(command, undo)
+  if (cut.primary !== 'X' || cut.note !== 'Cut' || cut.ariaLabel !== 'Command X, Cut') {
+    throw new Error('December Layer 2B Command X was modified')
+  }
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1700,5 +1740,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   preserveLayer2ASymbols(boards)
   clearLayer2PurplePlaceholders(boards)
   clearLayer2BOuterColumns(boards)
+  replaceLayer2BUndo(boards)
   return boards
 }
