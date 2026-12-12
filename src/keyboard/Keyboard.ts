@@ -6,13 +6,18 @@ import type {
 } from './KeyboardKey.ts'
 import { systemIcons, type SystemIconId, type SystemIconShape } from './systemIcons.ts'
 
+export type KeyboardPanelOptions = {
+  compact?: boolean
+}
+
 export function createKeyboardPanel(
   title: string,
   layout: KeyboardLayout,
-  description = 'Colemak QBZHMK - ARST NEIO'
+  description = 'Colemak QBZHMK - ARST NEIO',
+  options: KeyboardPanelOptions = {}
 ): HTMLElement {
   const panel = document.createElement('section')
-  panel.className = 'panel'
+  panel.className = options.compact ? 'panel panel-compact' : 'panel'
   panel.dataset.panel = layout.id
 
   const head = document.createElement('header')

@@ -68,7 +68,10 @@ function setSelectedVersion(nav: HTMLElement, id: string): void {
 
 function renderVersion(grid: HTMLElement, id: string): void {
   const boards = keyboardVersion(id).boards
-  const panels = boards.map((board) => createKeyboardPanel(board.title, board.layout, board.description))
+  const compact = id === '2027-jan'
+  const panels = boards.map((board) =>
+    createKeyboardPanel(board.title, board.layout, board.description, { compact })
+  )
   if (id === '2027-jan') panels.push(createHomeRowModifiersPanel())
   grid.replaceChildren(...panels)
 }

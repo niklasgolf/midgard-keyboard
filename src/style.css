@@ -329,6 +329,28 @@ body {
   white-space: nowrap;
 }
 
+.panel-compact {
+  padding-top: 20px;
+}
+
+.panel-compact .panel-head {
+  position: absolute;
+  z-index: 2;
+  left: 28px;
+  right: 28px;
+  bottom: 16px;
+  align-items: baseline;
+  flex-direction: row;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  pointer-events: none;
+}
+
+.panel-compact .panel-scroll {
+  padding-top: 0;
+}
+
 .panel-scroll {
   overflow: hidden;
   padding: 4px 2px 8px;
