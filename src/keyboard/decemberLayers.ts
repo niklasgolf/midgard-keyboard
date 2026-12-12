@@ -276,6 +276,16 @@ function swapCrossLayerModifiers(boards: DecemberBoard[]): void {
     throw new Error('Missing December Layer 2A hyphen')
   }
   applyAssignment(slash, snapshot(hyphen))
+
+  const emDash = key(layer1A, 'lh-c1-r0')
+  const combinedModifier = key(layer1B, 'rh-c0-r0')
+  if (emDash.primary !== '—' || emDash.primary.codePointAt(0) !== 0x2014) {
+    throw new Error('December Layer 1A em dash is not in the expected seat')
+  }
+  if (combinedModifier.primary !== '⌘\n⌥\n⌃') {
+    throw new Error('December Layer 1B combined modifier is not in the expected seat')
+  }
+  swapKeys(emDash, combinedModifier)
 }
 
 const highlightLetterFrequency = true
