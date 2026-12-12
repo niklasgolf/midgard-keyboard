@@ -491,6 +491,25 @@ function replaceLayer1AOperators(boards: DecemberBoard[]): void {
   setSymbol(option, '+', 'key-green')
 }
 
+function replaceLayer1BOperators(boards: DecemberBoard[]): void {
+  const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
+  if (!layer1B) throw new Error('Missing December Layer 1B')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer1B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const control = key('lh-c5-r1')
+  const option = key('rh-c5-r1')
+  if (control.primary !== 'control' || option.primary !== 'option') {
+    throw new Error('December Layer 1B operator seats are not the expected modifiers')
+  }
+  setSymbol(control, '=', 'key-green')
+  setSymbol(option, '+', 'key-green')
+}
+
 const highlightLetterFrequency = true
 
 const frequentLetters = new Set([
@@ -533,5 +552,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapCommandsWithDashAndUnderscore(boards)
   swapQuoteAndExclamation(boards)
   replaceLayer1AOperators(boards)
+  replaceLayer1BOperators(boards)
   return boards
 }
