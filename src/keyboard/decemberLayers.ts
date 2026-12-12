@@ -2008,6 +2008,83 @@ function clearLayer2BSwedishKeys(boards: DecemberBoard[]): void {
   }
 }
 
+function swapLayer1BDashAndLayer2BArrow(boards: DecemberBoard[]): void {
+  const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer1B || !layer2B) throw new Error('Missing December layer')
+
+  const key = (board: DecemberBoard, id: string): KeyboardKeyData => {
+    const found = board.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const colored = (item: KeyboardKeyData, symbol: string, point: number, color: string): boolean =>
+    item.primary === symbol &&
+    item.primary.codePointAt(0) === point &&
+    (item.className?.split(' ').includes(color) ?? false)
+
+  const dash = key(layer1B, 'rh-c4-r0')
+  const arrow = key(layer2B, 'lh-c4-r4')
+  if (key(layer1B, 'rh-c4-r1').primary !== 'L' || !colored(dash, '—', 0x2014, 'key-orange')) {
+    throw new Error('December Layer 1B em dash is not directly above L')
+  }
+  const paste = key(layer2B, 'lh-c4-r3')
+  if (paste.primary !== 'V' || paste.secondary?.[0]?.text !== '⌘' || !colored(arrow, '↓', 0x2193, 'key-red')) {
+    throw new Error('December Layer 2B down arrow is not directly below Command V')
+  }
+  swapKeys(dash, arrow)
+}
+
+function clearLayer1BRightTopRow(boards: DecemberBoard[]): void {
+  const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer1B || !layer2A || !layer2B) throw new Error('Missing December layer')
+
+  const key = (board: DecemberBoard, id: string): KeyboardKeyData => {
+    const found = board.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const colored = (item: KeyboardKeyData, symbol: string, point: number, color: string): boolean =>
+    item.primary === symbol &&
+    item.primary.codePointAt(0) === point &&
+    (item.className?.split(' ').includes(color) ?? false)
+  const emptyPurple = (item: KeyboardKeyData): boolean =>
+    item.primary === '' &&
+    (item.className?.split(' ').includes('key-purple') ?? false) &&
+    !item.secondary?.length &&
+    !item.primaryClassName
+
+  const donor = key(layer2A, 'lh-c0-r0')
+  if (!emptyPurple(donor)) throw new Error('December Layer 2A top row is not an empty purple key')
+  if (key(layer1B, 'rh-c5-r0').primary !== 'F19') throw new Error('December Layer 1B F19 is not in the expected seat')
+  if (!colored(key(layer2B, 'lh-c4-r4'), '—', 0x2014, 'key-orange')) {
+    throw new Error('December em dash is not directly below Command V')
+  }
+
+  const arrows: [string, string, number, string, string][] = [
+    ['rh-c4-r0', '↓', 0x2193, 'rh-c4-r1', 'L'],
+    ['rh-c3-r0', '←', 0x2190, 'rh-c3-r1', 'U'],
+    ['rh-c2-r0', '↑', 0x2191, 'rh-c2-r1', 'Y'],
+    ['rh-c1-r0', '↓', 0x2193, 'rh-c1-r1', 'G']
+  ]
+  for (const [id, symbol, point, below, letter] of arrows) {
+    if (key(layer1B, below).primary !== letter || !colored(key(layer1B, id), symbol, point, 'key-red')) {
+      throw new Error(`December Layer 1B ${symbol} is not directly above ${letter}`)
+    }
+  }
+
+  const modifier = key(layer1B, 'rh-c0-r0')
+  if (modifier.primary !== '⌘\n⌥\n⌃' || !modifier.className?.split(' ').includes('key-yellow')) {
+    throw new Error('December Layer 1B combined modifier is not at the end of the top row')
+  }
+
+  for (const id of ['rh-c4-r0', 'rh-c3-r0', 'rh-c2-r0', 'rh-c1-r0', 'rh-c0-r0']) {
+    applyAssignment(key(layer1B, id), snapshot(donor))
+  }
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -2134,5 +2211,7 @@ export function createDecemberBoards(): DecemberBoard[] {
   copyLayer1AOuterColumnsToLayer2A(boards)
   clearLayer2AOuterFunctionKeys(boards)
   clearLayer2BSwedishKeys(boards)
+  swapLayer1BDashAndLayer2BArrow(boards)
+  clearLayer1BRightTopRow(boards)
   return boards
 }
