@@ -779,6 +779,65 @@ function colorDecemberSpaceKeys(boards: DecemberBoard[]): void {
   }
 }
 
+function swapLayer2BArrows(boards: DecemberBoard[]): void {
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2B) throw new Error('Missing December Layer 2B')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const left = key('lh-c1-r2')
+  const up = key('lh-c2-r2')
+  const down = key('lh-c3-r2')
+  const right = key('lh-c4-r2')
+  const blue = (item: KeyboardKeyData): boolean => item.className?.split(' ').includes('key-blue') ?? false
+  if (left.primary !== '←' || up.primary !== '↑' || down.primary !== '↓' || right.primary !== '→' || !blue(left) || !blue(down)) {
+    throw new Error('December Layer 2B blue arrows are not in the expected order')
+  }
+  swapKeys(left, down)
+}
+
+function swapLayer2BHomeAndPageDown(boards: DecemberBoard[]): void {
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2B) throw new Error('Missing December Layer 2B')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const home = key('lh-c1-r1')
+  const pageUp = key('lh-c2-r1')
+  const pageDown = key('lh-c3-r1')
+  const end = key('lh-c4-r1')
+  const blue = (item: KeyboardKeyData): boolean => item.className?.split(' ').includes('key-blue') ?? false
+  if (home.primary !== 'Home' || pageUp.primary !== 'PgUp' || pageDown.primary !== 'PgDn' || end.primary !== 'End' || !blue(home) || !blue(pageDown)) {
+    throw new Error('December Layer 2B navigation keys are not in the expected order')
+  }
+  swapKeys(home, pageDown)
+}
+
+function colorDecemberLayerKeys(boards: DecemberBoard[]): void {
+  const ids = ['lh-thumb-ctrl', 'rh-thumb-alt']
+  for (const boardId of ['midgard-1a', 'midgard-1b', 'midgard-2a', 'midgard-2b']) {
+    const board = boards.find((item) => item.layout.id === boardId)
+    if (!board) throw new Error(`Missing December board: ${boardId}`)
+    for (const id of ids) {
+      const key = board.layout.keys.find((item) => item.id === id)
+      if (!key || key.primary !== 'layer' || !key.className?.split(' ').includes('key-green')) {
+        throw new Error(`December ${boardId} layer key ${id} is not green`)
+      }
+      const classes = key.className.split(' ').filter(Boolean)
+      classes[classes.indexOf('key-green')] = 'key-pink'
+      key.className = classes.join(' ')
+    }
+  }
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -869,5 +928,8 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapLayer2APermilleAndModifier(boards)
   replaceLayer2AOperators(boards)
   colorDecemberSpaceKeys(boards)
+  swapLayer2BArrows(boards)
+  swapLayer2BHomeAndPageDown(boards)
+  colorDecemberLayerKeys(boards)
   return boards
 }
