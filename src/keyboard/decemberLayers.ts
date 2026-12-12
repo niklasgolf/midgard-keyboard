@@ -1854,6 +1854,46 @@ function swapLayer2ATildeAndPercent(boards: DecemberBoard[]): void {
   swapKeys(percent, down)
 }
 
+function colorLayer2ASymbolsBlue(boards: DecemberBoard[]): void {
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  if (!layer2A) throw new Error('Missing December Layer 2A')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2A.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const two = key('lh-c3-r3')
+  if (two.primary !== '2' || !two.className?.split(' ').includes('key-blue')) {
+    throw new Error('December Layer 2A digit 2 is not blue')
+  }
+
+  const seats: [string, string, number][] = [
+    ['lh-c1-r3', '/', 0x2f],
+    ['lh-c2-r4', '^', 0x5e],
+    ['rh-c4-r4', '\\', 0x5c],
+    ['rh-c3-r4', '|', 0x7c],
+    ['rh-c2-r4', '&', 0x26]
+  ]
+
+  for (const [id, symbol, point] of seats) {
+    const found = key(id)
+    const classes = (found.className ?? '').split(' ').filter(Boolean)
+    const color = classes.indexOf('key-green')
+    if (found.primary !== symbol || found.primary.codePointAt(0) !== point || color === -1) {
+      throw new Error(`December Layer 2A ${symbol} is not a green key in the expected seat`)
+    }
+    classes[color] = 'key-blue'
+    found.className = classes.join(' ')
+  }
+
+  const hyphen = key('lh-c0-r2')
+  if (hyphen.primary !== '-' || hyphen.primary.codePointAt(0) !== 0x2d || !hyphen.className?.split(' ').includes('key-green')) {
+    throw new Error('December Layer 2A hyphen is not green')
+  }
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1976,5 +2016,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapLayer2AGreenSymbols(boards)
   swapLayer2ACaretAndBackslash(boards)
   swapLayer2ATildeAndPercent(boards)
+  colorLayer2ASymbolsBlue(boards)
   return boards
 }
