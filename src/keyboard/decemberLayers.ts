@@ -2224,6 +2224,7 @@ export function createDecemberBoards(): DecemberBoard[] {
   moveLayer2BForwardDelete(boards)
   raiseLayer2BDeletionKeys(boards)
   colorLayer2BSpecialCharactersPink(boards)
+  replaceDecemberHomeRowThumbKeys(boards)
   return boards
 }
 
@@ -2661,5 +2662,50 @@ function colorLayer2BSpecialCharactersPink(boards: DecemberBoard[]): void {
   }
   if (!symbol(permille, '—', 0x2014, 'key-pink') || !symbol(bullet, '•', 0x2022, 'key-pink') || !symbol(dash, '‰', 0x2030, 'key-pink')) {
     throw new Error('December Layer 2B special characters are not pink in the expected order')
+  }
+}
+
+function replaceDecemberHomeRowThumbKeys(boards: DecemberBoard[]): void {
+  const layers = ['midgard-1a', 'midgard-1b', 'midgard-2a', 'midgard-2b']
+  const seats = ['lh-thumb-layer', 'rh-thumb-mod']
+  const isShift = (item: KeyboardKeyData): boolean =>
+    item.primary === 'shift' &&
+    item.secondary?.length === 1 &&
+    item.secondary[0]?.text === '↑' &&
+    item.className === 'key-yellow'
+
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2B) throw new Error('Missing December Layer 2B')
+  const topShifts = ['lh-c1-r0', 'rh-c1-r0'].map((id) => {
+    const found = layer2B.layout.keys.find((item) => item.id === id)
+    if (!found || !isShift(found)) throw new Error('December Layer 2B top-row Shift is not in its expected seat')
+    return found
+  })
+  const topBefore = topShifts.map(snapshot)
+
+  const homeRow = {
+    primary: 'row',
+    primarySize: 20,
+    primaryPlacement: 'bottom' as const,
+    primaryClassName: 'key-home-row',
+    secondary: [{ text: 'home', placement: 'top' as const, size: 20, className: 'key-home-row' }],
+    className: 'key-yellow',
+    ariaLabel: 'home row'
+  }
+
+  let changed = 0
+  for (const id of layers) {
+    const board = boards.find((item) => item.layout.id === id)
+    if (!board) throw new Error(`Missing December board: ${id}`)
+    for (const seat of seats) {
+      const found = board.layout.keys.find((item) => item.id === seat)
+      if (!found || !isShift(found)) throw new Error(`December ${id} ${seat} is not a yellow thumb Shift`)
+      applyAssignment(found, structuredClone(homeRow))
+      changed += 1
+    }
+  }
+  if (changed !== 8) throw new Error('December Home Row thumb keys were not exactly eight')
+  if (JSON.stringify(topBefore) !== JSON.stringify(topShifts.map(snapshot))) {
+    throw new Error('December Layer 2B top-row Shift keys changed')
   }
 }
