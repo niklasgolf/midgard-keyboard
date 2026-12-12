@@ -1187,6 +1187,37 @@ function colorDecemberLayer2ASymbols(boards: DecemberBoard[]): void {
   }
 }
 
+function swapDecemberOperators(boards: DecemberBoard[]): void {
+  for (const id of ['midgard-1a', 'midgard-1b', 'midgard-2a', 'midgard-2b']) {
+    const board = boards.find((item) => item.layout.id === id)
+    if (!board) throw new Error(`Missing December board: ${id}`)
+    const key = (seat: string): KeyboardKeyData => {
+      const found = board.layout.keys.find((item) => item.id === seat)
+      if (!found) throw new Error(`Missing December key: ${seat}`)
+      return found
+    }
+
+    const equals = key('lh-c5-r1')
+    const plus = key('rh-c5-r1')
+    const tab = key('lh-c5-r2')
+    const backspace = key('rh-c5-r2')
+    const orange = (item: KeyboardKeyData): boolean => item.className?.split(' ').includes('key-orange') ?? false
+    if (tab.primary !== 'tab' || equals.primary !== '=' || !orange(equals)) {
+      throw new Error(`December ${id} equals is not directly above Tab`)
+    }
+    if (backspace.primary !== 'backspace' || plus.primary !== '+' || !orange(plus)) {
+      throw new Error(`December ${id} plus is not directly above Backspace`)
+    }
+    swapKeys(equals, plus)
+  }
+
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  const blueEquals = layer2A?.layout.keys.find((item) => item.id === 'lh-thumb-layer')
+  if (blueEquals?.primary !== '=' || !blueEquals.className?.split(' ').includes('key-blue')) {
+    throw new Error('December Layer 2A blue equals key is not in the expected seat')
+  }
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1291,5 +1322,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   colorDecemberSpaceAndOperators(boards)
   colorDecemberLayerKeysRed(boards)
   colorDecemberLayer2ASymbols(boards)
+  swapDecemberOperators(boards)
   return boards
 }
