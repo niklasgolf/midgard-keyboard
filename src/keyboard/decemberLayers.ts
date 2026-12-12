@@ -2222,6 +2222,7 @@ export function createDecemberBoards(): DecemberBoard[] {
   moveLayer2BCommandBackspace(boards)
   moveLayer2BOptionForwardDelete(boards)
   moveLayer2BForwardDelete(boards)
+  raiseLayer2BDeletionKeys(boards)
   return boards
 }
 
@@ -2503,5 +2504,95 @@ function moveLayer2BForwardDelete(boards: DecemberBoard[]): void {
   const after = [optionBackspace, command, optionDelete].map(snapshot)
   if (JSON.stringify(preserved) !== JSON.stringify(after)) {
     throw new Error('December Layer 2B deletion keys changed')
+  }
+}
+
+function raiseLayer2BDeletionKeys(boards: DecemberBoard[]): void {
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2B) throw new Error('Missing December Layer 2B')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const backspace = (item: KeyboardKeyData, glyph: string, note: string): boolean =>
+    item.primary === '⌫' &&
+    item.primary.codePointAt(0) === 0x232b &&
+    item.secondary?.length === 1 &&
+    item.secondary[0]?.text === glyph &&
+    item.className === 'key-blue key-shortcut' &&
+    item.note === note &&
+    !item.icon
+  const optionForward = (item: KeyboardKeyData): boolean =>
+    item.primary === '⌦' &&
+    item.primary.codePointAt(0) === 0x2326 &&
+    item.secondary?.length === 1 &&
+    item.secondary[0]?.text === '⌥' &&
+    item.className === 'key-blue key-shortcut' &&
+    item.note === 'Delete next word' &&
+    !item.icon
+  const forwardDeleteKey = (item: KeyboardKeyData): boolean =>
+    item.primary === '⌦' &&
+    item.primary.codePointAt(0) === 0x2326 &&
+    !item.secondary?.length &&
+    item.className === 'key-blue' &&
+    item.ariaLabel === 'forward delete' &&
+    !item.icon
+  const emptyPurple = (item: KeyboardKeyData): boolean =>
+    item.primary === '' &&
+    item.className === 'key-purple' &&
+    !item.secondary?.length &&
+    !item.primaryClassName &&
+    !item.icon
+  const directlyAbove = (upper: KeyboardKeyData, lower: KeyboardKeyData): boolean =>
+    upper.x === lower.x &&
+    upper.y < lower.y &&
+    !layer2B.layout.keys.some((item) => item.x === lower.x && item.y > upper.y && item.y < lower.y)
+
+  const leftArrows: [string, string, number][] = [
+    ['lh-c1-r2', '↑', 0x2191],
+    ['lh-c2-r2', '↓', 0x2193],
+    ['lh-c3-r2', '←', 0x2190],
+    ['lh-c4-r2', '→', 0x2192]
+  ]
+  const leftKeys = leftArrows.map(([id, symbol, point]) => {
+    const item = key(id)
+    if (item.primary !== symbol || item.primary.codePointAt(0) !== point || item.className !== 'key-blue' || item.icon) {
+      throw new Error('December Layer 2B left navigation arrows are not in their expected seats')
+    }
+    return item
+  })
+  const arrowStyle = (item: KeyAssignmentSnapshot): string => JSON.stringify({ ...item, primary: '', ariaLabel: '' })
+  const template = snapshot(leftKeys[0])
+  if (leftKeys.some((item) => arrowStyle(snapshot(item)) !== arrowStyle(template))) {
+    throw new Error('December Layer 2B left navigation arrows do not share one visual style')
+  }
+
+  const moves: [string, string, string, number, (item: KeyboardKeyData) => boolean][] = [
+    ['rh-c4-r2', 'rh-c4-r1', '↑', 0x2191, (item) => backspace(item, '⌥', 'Delete previous word')],
+    ['rh-c3-r2', 'rh-c3-r1', '↓', 0x2193, (item) => backspace(item, '⌘', 'Delete to start of line')],
+    ['rh-c2-r2', 'rh-c2-r1', '←', 0x2190, optionForward],
+    ['rh-c1-r2', 'rh-c1-r1', '→', 0x2192, forwardDeleteKey]
+  ]
+  const pairs = moves.map(([homeId, aboveId, symbol, point, matches]) => {
+    const home = key(homeId)
+    const above = key(aboveId)
+    if (!matches(home) || !emptyPurple(above) || !directlyAbove(above, home)) {
+      throw new Error(`December Layer 2B ${symbol} seat is not an empty purple key directly above its deletion key`)
+    }
+    return { home, above, symbol, point, deletion: snapshot(home) }
+  })
+  if (!pairs.every((item, index) => index === 0 || pairs[index - 1].home.x < item.home.x)) {
+    throw new Error('December Layer 2B right home row is not ordered left to right')
+  }
+
+  const preserved = leftKeys.map(snapshot)
+  for (const item of pairs) {
+    applyAssignment(item.above, item.deletion)
+    applyAssignment(item.home, { ...template, primary: item.symbol, ariaLabel: item.symbol })
+  }
+  if (JSON.stringify(preserved) !== JSON.stringify(leftKeys.map(snapshot))) {
+    throw new Error('December Layer 2B left navigation arrows changed')
   }
 }
