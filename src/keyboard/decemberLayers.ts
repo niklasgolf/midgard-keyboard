@@ -1,5 +1,6 @@
 import type { KeyboardKeyData, KeyLabel, LabelPlacement } from './KeyboardKey.ts'
 import { midgardBoards } from './midgardLayers.ts'
+import { systemIcons, type SystemIconId } from './systemIcons.ts'
 
 export type MidgardBoard = (typeof midgardBoards)[number]
 export type DecemberBoard = MidgardBoard & { description?: string }
@@ -14,6 +15,7 @@ type KeyAssignmentSnapshot = {
   className?: string
   ariaLabel?: string
   note?: string
+  icon?: SystemIconId
 }
 
 const assignmentFields = [
@@ -25,7 +27,8 @@ const assignmentFields = [
   'variant',
   'className',
   'ariaLabel',
-  'note'
+  'note',
+  'icon'
 ] as const
 
 function snapshot(key: KeyboardKeyData): KeyAssignmentSnapshot {
@@ -38,7 +41,8 @@ function snapshot(key: KeyboardKeyData): KeyAssignmentSnapshot {
     variant: key.variant,
     className: key.className,
     ariaLabel: key.ariaLabel,
-    note: key.note
+    note: key.note,
+    icon: key.icon
   }
 }
 
@@ -2213,5 +2217,45 @@ export function createDecemberBoards(): DecemberBoard[] {
   clearLayer2BSwedishKeys(boards)
   swapLayer1BDashAndLayer2BArrow(boards)
   clearLayer1BRightTopRow(boards)
+  assignLayer2ASystemIcons(boards)
   return boards
+}
+
+function assignLayer2ASystemIcons(boards: DecemberBoard[]): void {
+  const layer1A = boards.find((item) => item.layout.id === 'midgard-1a')
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  if (!layer1A || !layer2A) throw new Error('Missing December layer')
+
+  const key = (board: DecemberBoard, id: string): KeyboardKeyData => {
+    const found = board.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const seats: [string, SystemIconId, string][] = [
+    ['lh-c0-r0', 'brightness-down', 'F1'],
+    ['lh-c1-r0', 'brightness-up', 'F2'],
+    ['lh-c2-r0', 'mission-control', 'F3'],
+    ['lh-c3-r0', 'spotlight', 'F4'],
+    ['lh-c4-r0', 'dictation', 'F5'],
+    ['lh-c5-r0', 'focus', 'F6'],
+    ['rh-c5-r0', 'previous-track', 'F7'],
+    ['rh-c4-r0', 'play-pause', 'F8'],
+    ['rh-c3-r0', 'next-track', 'F9'],
+    ['rh-c2-r0', 'mute', 'F10'],
+    ['rh-c1-r0', 'volume-down', 'F11'],
+    ['rh-c0-r0', 'volume-up', 'F12']
+  ]
+
+  for (const [id, iconId, label] of seats) {
+    const reference = key(layer1A, id)
+    const target = key(layer2A, id)
+    const purple = target.className?.split(' ').includes('key-purple') ?? false
+    if (reference.primary !== label) throw new Error(`December Layer 1A ${label} is not in the expected seat`)
+    if (target.primary !== '' || !purple || target.icon) {
+      throw new Error(`December Layer 2A ${label} seat is not an empty purple key`)
+    }
+    target.icon = iconId
+    target.ariaLabel = systemIcons[iconId].label
+  }
 }

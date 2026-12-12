@@ -506,6 +506,18 @@ body {
   background: none;
 }
 
+.key-icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  overflow: visible;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
 .key-accent {
   background: linear-gradient(180deg, oklch(0.82 0.19 159) 0%, var(--key-accent) 48%, var(--key-accent-deep) 100%);
   color: var(--key-accent-ink);

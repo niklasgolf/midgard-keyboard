@@ -1,3 +1,5 @@
+import type { SystemIconId } from './systemIcons.ts'
+
 export type LabelPlacement = 'top' | 'center' | 'bottom'
 
 export type KeyLabel = {
@@ -29,6 +31,7 @@ export type KeyAssignment = {
   className?: string
   ariaLabel?: string
   note?: string
+  icon?: SystemIconId
 }
 
 export type KeyboardKeyData = KeyGeometry & KeyAssignment

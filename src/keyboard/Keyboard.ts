@@ -4,6 +4,7 @@ import type {
   KeyboardKeyData,
   KeyboardLayout
 } from './KeyboardKey.ts'
+import { systemIcons, type SystemIconId, type SystemIconShape } from './systemIcons.ts'
 
 export function createKeyboardPanel(
   title: string,
@@ -105,7 +106,7 @@ function createKey(key: KeyboardKeyData, index: number): HTMLElement {
   const classes = ['key']
   if (key.variant === 'accent') classes.push('key-accent')
   if (key.className) classes.push(key.className)
-  const emptyPurple = key.primary === '' && (key.className?.split(' ').includes('key-purple') ?? false)
+  const emptyPurple = key.primary === '' && !key.icon && (key.className?.split(' ').includes('key-purple') ?? false)
   if (homeKeyIds.has(key.id) && !emptyPurple) classes.push('key-home')
   el.className = classes.join(' ')
   el.dataset.keyId = key.id
@@ -131,6 +132,8 @@ function createKey(key: KeyboardKeyData, index: number): HTMLElement {
     house.append(roof, walls)
     el.append(house)
   }
+
+  if (key.icon) el.append(renderSystemIcon(key.icon))
 
   if (key.primary) {
     appendLabel(el, {
@@ -164,6 +167,51 @@ function appendLabel(parent: HTMLElement, label: KeyLabel): void {
     span.textContent = label.text
   }
   parent.append(span)
+}
+
+const svgNamespace = 'http://www.w3.org/2000/svg'
+
+function renderSystemIcon(id: SystemIconId): SVGSVGElement {
+  const icon = systemIcons[id]
+  const svg = document.createElementNS(svgNamespace, 'svg')
+  svg.setAttribute('class', 'key-icon')
+  svg.setAttribute('viewBox', '0 0 40 40')
+  svg.setAttribute('aria-hidden', 'true')
+  const title = document.createElementNS(svgNamespace, 'title')
+  title.textContent = icon.label
+  svg.append(title)
+  for (const shape of icon.shapes) svg.append(renderIconShape(shape))
+  return svg
+}
+
+function renderIconShape(shape: SystemIconShape): SVGElement {
+  const el = document.createElementNS(svgNamespace, shape.type)
+  el.setAttribute('fill', shape.fill ?? 'none')
+  if (shape.stroke) {
+    el.setAttribute('stroke', shape.stroke)
+    el.setAttribute('stroke-width', String(shape.strokeWidth ?? 2))
+    el.setAttribute('stroke-linecap', 'round')
+    el.setAttribute('stroke-linejoin', 'round')
+  }
+  if (shape.type === 'circle') {
+    el.setAttribute('cx', String(shape.cx))
+    el.setAttribute('cy', String(shape.cy))
+    el.setAttribute('r', String(shape.r))
+  } else if (shape.type === 'line') {
+    el.setAttribute('x1', String(shape.x1))
+    el.setAttribute('y1', String(shape.y1))
+    el.setAttribute('x2', String(shape.x2))
+    el.setAttribute('y2', String(shape.y2))
+  } else if (shape.type === 'rect') {
+    el.setAttribute('x', String(shape.x))
+    el.setAttribute('y', String(shape.y))
+    el.setAttribute('width', String(shape.width))
+    el.setAttribute('height', String(shape.height))
+    if (shape.rx) el.setAttribute('rx', String(shape.rx))
+  } else {
+    el.setAttribute('d', shape.d)
+  }
+  return el
 }
 
 function labelFor(key: KeyboardKeyData): string {
