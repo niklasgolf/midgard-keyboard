@@ -1555,6 +1555,37 @@ function clearLayer2PurplePlaceholders(boards: DecemberBoard[]): void {
   }
 }
 
+function clearLayer2BOuterColumns(boards: DecemberBoard[]): void {
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2B) throw new Error('Missing December Layer 2B')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const yellow = (item: KeyboardKeyData, name: string, glyph: string): boolean =>
+    item.primary === name &&
+    item.secondary?.[0]?.text === glyph &&
+    (item.className?.split(' ').includes('key-yellow') ?? false)
+  const emptyPurple = (item: KeyboardKeyData): boolean =>
+    item.primary === '' && (item.className?.split(' ').includes('key-purple') ?? false)
+
+  const left = [key('lh-c0-r0'), key('lh-c0-r1'), key('lh-c0-r2'), key('lh-c0-r3')]
+  if (!emptyPurple(left[0]) || left[1].primary !== '/' || left[1].primary.codePointAt(0) !== 0x2f || !yellow(left[2], 'option', '⌥') || !yellow(left[3], 'control', '⌃')) {
+    throw new Error('December Layer 2B leftmost column is not empty, slash, option, control')
+  }
+
+  const right = [key('rh-c0-r0'), key('rh-c0-r1'), key('rh-c0-r2'), key('rh-c0-r3')]
+  if (!emptyPurple(right[0]) || right[1].primary !== '⌘\n⌥\n⌃' || !yellow(right[2], 'option', '⌥') || !yellow(right[3], 'control', '⌃')) {
+    throw new Error('December Layer 2B rightmost column is not empty, combined modifier, option, control')
+  }
+
+  for (const item of [...left.slice(1), ...right.slice(1)]) {
+    applyAssignment(item, { primary: '', className: 'key-purple' })
+  }
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1668,5 +1699,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   replaceLayer2BOuterFunctionKeys(boards)
   preserveLayer2ASymbols(boards)
   clearLayer2PurplePlaceholders(boards)
+  clearLayer2BOuterColumns(boards)
   return boards
 }
