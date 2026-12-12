@@ -1894,6 +1894,87 @@ function colorLayer2ASymbolsBlue(boards: DecemberBoard[]): void {
   }
 }
 
+function copyLayer1AOuterColumnsToLayer2A(boards: DecemberBoard[]): void {
+  const layer1A = boards.find((item) => item.layout.id === 'midgard-1a')
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  if (!layer1A || !layer2A) throw new Error('Missing December layer')
+
+  const key = (board: DecemberBoard, id: string): KeyboardKeyData => {
+    const found = board.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const has = (item: KeyboardKeyData, color: string): boolean => item.className?.split(' ').includes(color) ?? false
+  const symbol = (item: KeyboardKeyData, text: string, point: number, color: string): boolean =>
+    item.primary === text && item.primary.codePointAt(0) === point && has(item, color)
+
+  const hyphen1A = key(layer1A, 'lh-c0-r2')
+  const hyphen2A = key(layer2A, 'lh-c0-r2')
+  if (!symbol(hyphen1A, '-', 0x2d, 'key-green') || !symbol(hyphen2A, '-', 0x2d, 'key-green')) {
+    throw new Error('December hyphen is not already green in both outer columns')
+  }
+
+  const copies: [string, (item: KeyboardKeyData) => boolean][] = [
+    ['lh-c0-r0', (item) => item.primary === 'F1' && has(item, 'key-purple') && (item.primaryClassName?.split(' ').includes('key-fit') ?? false)],
+    ['lh-c0-r1', (item) => symbol(item, '`', 0x60, 'key-green')],
+    ['lh-c0-r3', (item) => symbol(item, "'", 0x27, 'key-green')],
+    ['rh-c0-r0', (item) => item.primary === 'F12' && has(item, 'key-purple') && (item.primaryClassName?.split(' ').includes('key-fit') ?? false)],
+    ['rh-c0-r1', (item) => symbol(item, '!', 0x21, 'key-green')],
+    ['rh-c0-r2', (item) => symbol(item, '.', 0x2e, 'key-green')],
+    ['rh-c0-r3', (item) => symbol(item, ',', 0x2c, 'key-green')]
+  ]
+
+  for (const [id, matches] of copies) {
+    const donor = key(layer1A, id)
+    if (!matches(donor)) throw new Error(`December Layer 1A ${id} is not the expected outer-column key`)
+    applyAssignment(key(layer2A, id), snapshot(donor))
+    if (!matches(donor)) throw new Error(`December Layer 1A ${id} was modified`)
+  }
+}
+
+function clearLayer2AOuterFunctionKeys(boards: DecemberBoard[]): void {
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  if (!layer2A) throw new Error('Missing December Layer 2A')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2A.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const has = (item: KeyboardKeyData, color: string): boolean => item.className?.split(' ').includes(color) ?? false
+  const emptyPurple = (item: KeyboardKeyData): boolean =>
+    item.primary === '' && has(item, 'key-purple') && !item.secondary?.length && !item.primaryClassName
+  const symbol = (item: KeyboardKeyData, text: string, point: number): boolean =>
+    item.primary === text && item.primary.codePointAt(0) === point && has(item, 'key-green')
+
+  const middle = ['lh-c1-r0', 'lh-c2-r0', 'lh-c3-r0', 'lh-c4-r0', 'lh-c5-r0', 'rh-c5-r0', 'rh-c4-r0', 'rh-c3-r0', 'rh-c2-r0', 'rh-c1-r0']
+  if (!middle.every((id) => emptyPurple(key(id)))) {
+    throw new Error('December Layer 2A top row is not already empty purple')
+  }
+
+  const punctuation: [string, string, number][] = [
+    ['lh-c0-r1', '`', 0x60],
+    ['lh-c0-r2', '-', 0x2d],
+    ['lh-c0-r3', "'", 0x27],
+    ['rh-c0-r1', '!', 0x21],
+    ['rh-c0-r2', '.', 0x2e],
+    ['rh-c0-r3', ',', 0x2c]
+  ]
+  for (const [id, text, point] of punctuation) {
+    if (!symbol(key(id), text, point)) throw new Error(`December Layer 2A ${text} is not green`)
+  }
+
+  const left = key('lh-c0-r0')
+  const right = key('rh-c0-r0')
+  if (left.primary !== 'F1' || right.primary !== 'F12' || !has(left, 'key-purple') || !has(right, 'key-purple')) {
+    throw new Error('December Layer 2A outer function keys are not F1 and F12')
+  }
+
+  const blank = snapshot(key(middle[0]))
+  applyAssignment(left, snapshot(key(middle[0])))
+  applyAssignment(right, blank)
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -2017,5 +2098,7 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapLayer2ACaretAndBackslash(boards)
   swapLayer2ATildeAndPercent(boards)
   colorLayer2ASymbolsBlue(boards)
+  copyLayer1AOuterColumnsToLayer2A(boards)
+  clearLayer2AOuterFunctionKeys(boards)
   return boards
 }
