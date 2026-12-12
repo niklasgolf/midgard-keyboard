@@ -2223,6 +2223,7 @@ export function createDecemberBoards(): DecemberBoard[] {
   moveLayer2BOptionForwardDelete(boards)
   moveLayer2BForwardDelete(boards)
   raiseLayer2BDeletionKeys(boards)
+  colorLayer2BSpecialCharactersPink(boards)
   return boards
 }
 
@@ -2594,5 +2595,71 @@ function raiseLayer2BDeletionKeys(boards: DecemberBoard[]): void {
   }
   if (JSON.stringify(preserved) !== JSON.stringify(leftKeys.map(snapshot))) {
     throw new Error('December Layer 2B left navigation arrows changed')
+  }
+}
+
+function colorLayer2BSpecialCharactersPink(boards: DecemberBoard[]): void {
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2B) throw new Error('Missing December Layer 2B')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const shortcut = (item: KeyboardKeyData, letter: string): boolean =>
+    item.primary === letter &&
+    item.secondary?.length === 1 &&
+    item.secondary[0]?.text === '⌘' &&
+    item.className === 'key-blue key-shortcut'
+  const symbol = (item: KeyboardKeyData, text: string, point: number, color: string): boolean =>
+    item.primary === text &&
+    item.primary.codePointAt(0) === point &&
+    item.className === color &&
+    !item.icon
+  const directlyBelow = (lower: KeyboardKeyData, upper: KeyboardKeyData): boolean =>
+    lower.x === upper.x &&
+    lower.y > upper.y &&
+    !layer2B.layout.keys.some((item) => item.x === upper.x && item.y > upper.y && item.y < lower.y)
+
+  const cut = key('lh-c2-r3')
+  const copy = key('lh-c3-r3')
+  const paste = key('lh-c4-r3')
+  const permille = key('lh-c2-r4')
+  const bullet = key('lh-c3-r4')
+  const dash = key('lh-c4-r4')
+  if (!shortcut(cut, 'X') || !shortcut(copy, 'C') || !shortcut(paste, 'V')) {
+    throw new Error('December Layer 2B editing shortcuts are not Command X, C, and V')
+  }
+  if (!symbol(permille, '‰', 0x2030, 'key-pink') || !directlyBelow(permille, cut)) {
+    throw new Error('December Layer 2B per mille sign is not directly below Command X')
+  }
+  if (!symbol(bullet, '•', 0x2022, 'key-orange') || !directlyBelow(bullet, copy)) {
+    throw new Error('December Layer 2B bullet is not directly below Command C')
+  }
+  if (!symbol(dash, '—', 0x2014, 'key-orange') || !directlyBelow(dash, paste)) {
+    throw new Error('December Layer 2B em dash is not directly below Command V')
+  }
+  if (!(permille.x < bullet.x && bullet.x < dash.x)) {
+    throw new Error('December Layer 2B special characters are not ordered left to right')
+  }
+
+  const pink = permille.className
+  for (const item of [bullet, dash]) {
+    const classes = (item.className ?? '').split(' ').filter(Boolean)
+    const color = classes.indexOf('key-orange')
+    if (color === -1) throw new Error('December Layer 2B special character is not orange')
+    classes[color] = 'key-pink'
+    item.className = classes.join(' ')
+    if (item.className !== pink) throw new Error('December Layer 2B pink styling does not match the per mille key')
+  }
+
+  const shortcuts = [cut, copy, paste].map(snapshot)
+  swapKeys(permille, dash)
+  if (JSON.stringify(shortcuts) !== JSON.stringify([cut, copy, paste].map(snapshot))) {
+    throw new Error('December Layer 2B editing shortcuts changed')
+  }
+  if (!symbol(permille, '—', 0x2014, 'key-pink') || !symbol(bullet, '•', 0x2022, 'key-pink') || !symbol(dash, '‰', 0x2030, 'key-pink')) {
+    throw new Error('December Layer 2B special characters are not pink in the expected order')
   }
 }
