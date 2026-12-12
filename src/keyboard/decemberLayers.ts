@@ -838,6 +838,69 @@ function colorDecemberLayerKeys(boards: DecemberBoard[]): void {
   }
 }
 
+function swapLayer2BUpAndDown(boards: DecemberBoard[]): void {
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2B) throw new Error('Missing December Layer 2B')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const down = key('lh-c1-r2')
+  const up = key('lh-c2-r2')
+  const left = key('lh-c3-r2')
+  const right = key('lh-c4-r2')
+  const blue = (item: KeyboardKeyData): boolean => item.className?.split(' ').includes('key-blue') ?? false
+  if (down.primary !== '↓' || up.primary !== '↑' || left.primary !== '←' || right.primary !== '→' || !blue(down) || !blue(up)) {
+    throw new Error('December Layer 2B blue arrows are not in the expected order')
+  }
+  swapKeys(down, up)
+}
+
+function swapLayer2BPageKeys(boards: DecemberBoard[]): void {
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2B) throw new Error('Missing December Layer 2B')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const pageDown = key('lh-c1-r1')
+  const pageUp = key('lh-c2-r1')
+  const home = key('lh-c3-r1')
+  const end = key('lh-c4-r1')
+  const blue = (item: KeyboardKeyData): boolean => item.className?.split(' ').includes('key-blue') ?? false
+  if (pageDown.primary !== 'PgDn' || pageUp.primary !== 'PgUp' || home.primary !== 'Home' || end.primary !== 'End' || !blue(pageDown) || !blue(pageUp)) {
+    throw new Error('December Layer 2B page keys are not in the expected order')
+  }
+  swapKeys(pageDown, pageUp)
+}
+
+function swapLayer2APercentAndPermille(boards: DecemberBoard[]): void {
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  if (!layer2A) throw new Error('Missing December Layer 2A')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2A.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const permille = key('rh-c0-r0')
+  const percent = key('rh-c0-r1')
+  if (permille.primary !== '‰' || permille.primary.codePointAt(0) !== 0x2030 || !permille.className?.split(' ').includes('key-pink')) {
+    throw new Error('December Layer 2A per mille sign is not in the upper-right corner')
+  }
+  if (percent.primary !== '%' || percent.primary.codePointAt(0) !== 0x25 || !percent.className?.split(' ').includes('key-blue')) {
+    throw new Error('December Layer 2A percent sign is not directly below the per mille sign')
+  }
+  swapKeys(permille, percent)
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -931,5 +994,8 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapLayer2BArrows(boards)
   swapLayer2BHomeAndPageDown(boards)
   colorDecemberLayerKeys(boards)
+  swapLayer2BUpAndDown(boards)
+  swapLayer2BPageKeys(boards)
+  swapLayer2APercentAndPermille(boards)
   return boards
 }
