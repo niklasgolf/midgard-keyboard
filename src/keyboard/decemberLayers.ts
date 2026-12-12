@@ -1778,6 +1778,41 @@ function swapLayer2AGreenSymbols(boards: DecemberBoard[]): void {
   swapKeys(slash, percent)
 }
 
+function swapLayer2ACaretAndBackslash(boards: DecemberBoard[]): void {
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  if (!layer2A) throw new Error('Missing December Layer 2A')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2A.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const colored = (item: KeyboardKeyData, symbol: string, point: number, color: string): boolean =>
+    item.primary === symbol &&
+    item.primary.codePointAt(0) === point &&
+    (item.className?.split(' ').includes(color) ?? false)
+
+  const backslash = key('lh-c0-r3')
+  const leftArrow = key('rh-c4-r4')
+  if (!colored(backslash, '\\', 0x5c, 'key-green')) {
+    throw new Error('December Layer 2A backslash is not in the expected seat')
+  }
+  if (key('rh-c4-r3').primary !== 'space' || !colored(leftArrow, '←', 0x2190, 'key-red')) {
+    throw new Error('December Layer 2A left arrow is not directly below Space')
+  }
+  swapKeys(backslash, leftArrow)
+
+  const caret = key('lh-c0-r1')
+  const control = key('lh-c2-r4')
+  if (!colored(caret, '^', 0x5e, 'key-green')) {
+    throw new Error('December Layer 2A caret is not in the expected seat')
+  }
+  if (key('lh-c2-r3').primary !== '1' || control.primary !== 'control' || control.secondary?.[0]?.text !== '⌃' || !control.className?.split(' ').includes('key-yellow')) {
+    throw new Error('December Layer 2A control is not directly below 1')
+  }
+  swapKeys(caret, control)
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1898,5 +1933,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapLayer1APeriodAndExclamation(boards)
   swapLayer1AExclamationAndApostrophe(boards)
   swapLayer2AGreenSymbols(boards)
+  swapLayer2ACaretAndBackslash(boards)
   return boards
 }
