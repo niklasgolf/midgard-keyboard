@@ -1218,6 +1218,50 @@ function swapDecemberOperators(boards: DecemberBoard[]): void {
   }
 }
 
+function swapDecemberShifts(boards: DecemberBoard[]): void {
+  const layers: [string, string, string, string, string][] = [
+    ['midgard-1a', ';', 'key-orange', '→', 'key-red'],
+    ['midgard-1b', '.', 'key-orange', '→', 'key-red'],
+    ['midgard-2a', '=', 'key-blue', ',', 'key-orange'],
+    ['midgard-2b', '', 'key-blue', ';', 'key-orange']
+  ]
+
+  for (const [id, leftSymbol, leftColor, rightSymbol, rightColor] of layers) {
+    const board = boards.find((item) => item.layout.id === id)
+    if (!board) throw new Error(`Missing December board: ${id}`)
+    const key = (seat: string): KeyboardKeyData => {
+      const found = board.layout.keys.find((item) => item.id === seat)
+      if (!found) throw new Error(`Missing December key: ${seat}`)
+      return found
+    }
+
+    const escape = key('lh-c5-r3')
+    const left = key('lh-thumb-layer')
+    const leftShift = key('lh-thumb-shift')
+    const returnKey = key('rh-c5-r3')
+    const right = key('rh-thumb-mod')
+    const rightShift = key('rh-thumb-space')
+    const has = (item: KeyboardKeyData, color: string): boolean => item.className?.split(' ').includes(color) ?? false
+    const isShift = (item: KeyboardKeyData): boolean =>
+      item.primary === 'shift' && item.secondary?.[0]?.text === '↑' && has(item, 'key-yellow')
+
+    if (escape.primary !== 'esc' || left.primary !== leftSymbol || !has(left, leftColor)) {
+      throw new Error(`December ${id} left shift partner is not directly below Escape`)
+    }
+    if (id === 'midgard-2a' && left.primary.codePointAt(0) !== 0x3d) {
+      throw new Error('December Layer 2A blue equals is not directly below Escape')
+    }
+    if (returnKey.primary !== 'return' || right.primary !== rightSymbol || !has(right, rightColor)) {
+      throw new Error(`December ${id} right shift partner is not directly below Return`)
+    }
+    if (!isShift(leftShift) || !isShift(rightShift)) {
+      throw new Error(`December ${id} shift keys are not in the expected seats`)
+    }
+    swapKeys(leftShift, left)
+    swapKeys(rightShift, right)
+  }
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1323,5 +1367,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   colorDecemberLayerKeysRed(boards)
   colorDecemberLayer2ASymbols(boards)
   swapDecemberOperators(boards)
+  swapDecemberShifts(boards)
   return boards
 }
