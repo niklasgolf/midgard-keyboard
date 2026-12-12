@@ -510,6 +510,28 @@ function replaceLayer1BOperators(boards: DecemberBoard[]): void {
   setSymbol(option, '+', 'key-green')
 }
 
+function swapAcuteAndCommand(boards: DecemberBoard[]): void {
+  const layer1A = boards.find((item) => item.layout.id === 'midgard-1a')
+  const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
+  if (!layer1A || !layer1B) throw new Error('Missing December layer')
+
+  const key = (board: DecemberBoard, id: string): KeyboardKeyData => {
+    const found = board.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const acute = key(layer1A, 'lh-c0-r0')
+  const command = key(layer1B, 'lh-c0-r1')
+  if (acute.primary !== '´' || acute.primary.codePointAt(0) !== 0xb4) {
+    throw new Error('December Layer 1A acute accent is not in the expected seat')
+  }
+  if (command.primary !== 'command') {
+    throw new Error('December Layer 1B command is not in the expected seat')
+  }
+  swapKeys(acute, command)
+}
+
 const highlightLetterFrequency = true
 
 const frequentLetters = new Set([
@@ -553,5 +575,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapQuoteAndExclamation(boards)
   replaceLayer1AOperators(boards)
   replaceLayer1BOperators(boards)
+  swapAcuteAndCommand(boards)
   return boards
 }
