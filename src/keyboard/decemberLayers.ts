@@ -1163,6 +1163,30 @@ function colorDecemberLayerKeysRed(boards: DecemberBoard[]): void {
   }
 }
 
+function colorDecemberLayer2ASymbols(boards: DecemberBoard[]): void {
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  if (!layer2A) throw new Error('Missing December Layer 2A')
+
+  const seats: [string, string, number, string][] = [
+    ['lh-c0-r1', '^', 0x5e, 'key-blue'],
+    ['lh-c0-r2', '/', 0x2f, 'key-blue'],
+    ['lh-c0-r3', '\\', 0x5c, 'key-blue'],
+    ['rh-c0-r1', '-', 0x2d, 'key-orange'],
+    ['rh-c0-r2', '|', 0x7c, 'key-blue'],
+    ['rh-c0-r3', '&', 0x26, 'key-blue']
+  ]
+
+  for (const [id, symbol, point, color] of seats) {
+    const key = layer2A.layout.keys.find((item) => item.id === id)
+    if (!key || key.primary !== symbol || key.primary.codePointAt(0) !== point || !key.className?.split(' ').includes(color)) {
+      throw new Error(`December Layer 2A ${symbol} is not in the expected seat`)
+    }
+    const classes = key.className.split(' ').filter(Boolean)
+    classes[classes.indexOf(color)] = 'key-green'
+    key.className = classes.join(' ')
+  }
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1266,5 +1290,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   colorDecemberPunctuation(boards)
   colorDecemberSpaceAndOperators(boards)
   colorDecemberLayerKeysRed(boards)
+  colorDecemberLayer2ASymbols(boards)
   return boards
 }
