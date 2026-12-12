@@ -1037,6 +1037,43 @@ function swapLayer2AAmpersandPipeAndBackslash(boards: DecemberBoard[]): void {
   swapKeys(backslash, permille)
 }
 
+function swapLayer2AHyphenAndBullet(boards: DecemberBoard[]): void {
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  if (!layer2A) throw new Error('Missing December Layer 2A')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2A.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const one = key('lh-c2-r3')
+  const hyphen = key('lh-c2-r4')
+  const control = key('rh-c0-r1')
+  if (one.primary !== '1') throw new Error('December Layer 2A digit 1 is not in the expected seat')
+  if (hyphen.primary !== '-' || hyphen.primary.codePointAt(0) !== 0x2d || !hyphen.className?.split(' ').includes('key-orange')) {
+    throw new Error('December Layer 2A hyphen is not directly below 1')
+  }
+  if (control.primary !== 'control' || control.secondary?.[0]?.text !== '⌃' || !control.className?.split(' ').includes('key-yellow')) {
+    throw new Error('December Layer 2A control is not in the outermost right column')
+  }
+  swapKeys(hyphen, control)
+
+  const hash = key('rh-c2-r3')
+  const bullet = key('rh-c2-r4')
+  const caret = key('lh-c0-r1')
+  const modifier = key('lh-c0-r0')
+  if (hash.primary !== '#') throw new Error('December Layer 2A hash is not in the expected seat')
+  if (bullet.primary !== '•' || bullet.primary.codePointAt(0) !== 0x2022 || !bullet.className?.split(' ').includes('key-orange')) {
+    throw new Error('December Layer 2A bullet is not directly below #')
+  }
+  if (caret.primary !== '^') throw new Error('December Layer 2A caret is not in the expected seat')
+  if (modifier.primary !== '⌘\n⌥\n⌃' || !modifier.className?.split(' ').includes('key-yellow')) {
+    throw new Error('December Layer 2A combined modifier is not directly above ^')
+  }
+  swapKeys(bullet, modifier)
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1136,5 +1173,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapLayer2ASymbolsAndModifiers(boards)
   swapLayer2AAtCaretAndModifiers(boards)
   swapLayer2AAmpersandPipeAndBackslash(boards)
+  swapLayer2AHyphenAndBullet(boards)
   return boards
 }
