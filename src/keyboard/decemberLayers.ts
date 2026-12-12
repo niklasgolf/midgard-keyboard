@@ -394,6 +394,31 @@ function exchangeLayer1BOuterColumns(boards: DecemberBoard[]): void {
   }
 }
 
+function swapLayer1BColonAndSemicolon(boards: DecemberBoard[]): void {
+  const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
+  if (!layer1B) throw new Error('Missing December Layer 1B')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer1B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const colon = key('rh-c5-r1')
+  const semicolon = key('lh-c5-r1')
+  const option = key('rh-c0-r2')
+  const control = key('rh-c0-r3')
+  if (colon.primary !== ':' || semicolon.primary !== ';') {
+    throw new Error('December Layer 1B punctuation is not in the expected seat')
+  }
+  if (option.primary !== 'option' || control.primary !== 'control') {
+    throw new Error('December Layer 1B outer modifiers are not in the expected seat')
+  }
+
+  swapKeys(colon, option)
+  swapKeys(semicolon, control)
+}
+
 const highlightLetterFrequency = true
 
 const frequentLetters = new Set([
@@ -432,5 +457,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   exchangeLayer1AOuterColumns(boards)
   swapLayer1APeriodAndComma(boards)
   exchangeLayer1BOuterColumns(boards)
+  swapLayer1BColonAndSemicolon(boards)
   return boards
 }
