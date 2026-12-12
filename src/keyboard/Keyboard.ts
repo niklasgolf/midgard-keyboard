@@ -105,7 +105,8 @@ function createKey(key: KeyboardKeyData, index: number): HTMLElement {
   const classes = ['key']
   if (key.variant === 'accent') classes.push('key-accent')
   if (key.className) classes.push(key.className)
-  if (homeKeyIds.has(key.id)) classes.push('key-home')
+  const emptyPurple = key.primary === '' && (key.className?.split(' ').includes('key-purple') ?? false)
+  if (homeKeyIds.has(key.id) && !emptyPurple) classes.push('key-home')
   el.className = classes.join(' ')
   el.dataset.keyId = key.id
   if (key.note) el.dataset.note = key.note

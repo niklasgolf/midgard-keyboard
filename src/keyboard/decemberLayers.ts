@@ -1975,6 +1975,39 @@ function clearLayer2AOuterFunctionKeys(boards: DecemberBoard[]): void {
   applyAssignment(right, blank)
 }
 
+function clearLayer2BSwedishKeys(boards: DecemberBoard[]): void {
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2B) throw new Error('Missing December Layer 2B')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const green = (item: KeyboardKeyData, letter: string, point: number): boolean =>
+    item.primary === letter &&
+    item.primary.codePointAt(0) === point &&
+    (item.className?.split(' ').includes('key-green') ?? false)
+  const emptyPurple = (item: KeyboardKeyData): boolean =>
+    item.primary === '' && (item.className?.split(' ').includes('key-purple') ?? false) && !item.secondary?.length
+
+  const donor = key('lh-c0-r0')
+  if (!emptyPurple(donor)) throw new Error('December Layer 2B outer column is not an empty purple key')
+
+  const letters: [string, string, number][] = [
+    ['rh-c3-r1', 'Å', 0xc5],
+    ['rh-c2-r1', 'Ä', 0xc4],
+    ['rh-c1-r1', 'Ö', 0xd6],
+    ['rh-c3-r2', 'å', 0xe5],
+    ['rh-c2-r2', 'ä', 0xe4],
+    ['rh-c1-r2', 'ö', 0xf6]
+  ]
+  for (const [id, letter, point] of letters) {
+    if (!green(key(id), letter, point)) throw new Error(`December Layer 2B ${letter} is not green`)
+    applyAssignment(key(id), snapshot(donor))
+  }
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -2100,5 +2133,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   colorLayer2ASymbolsBlue(boards)
   copyLayer1AOuterColumnsToLayer2A(boards)
   clearLayer2AOuterFunctionKeys(boards)
+  clearLayer2BSwedishKeys(boards)
   return boards
 }
