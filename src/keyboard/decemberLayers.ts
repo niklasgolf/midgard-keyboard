@@ -1133,6 +1133,36 @@ function colorDecemberSpaceAndOperators(boards: DecemberBoard[]): void {
   if (blueEquals.length !== 1) throw new Error('December Layer 2A blue equals key is missing')
 }
 
+function colorDecemberLayerKeysRed(boards: DecemberBoard[]): void {
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  if (!layer2A) throw new Error('Missing December Layer 2A')
+  const two = layer2A.layout.keys.find((item) => item.id === 'lh-c3-r3')
+  const arrow = layer2A.layout.keys.find((item) => item.id === 'lh-c3-r4')
+  if (two?.primary !== '2' || arrow?.primary !== '↑' || !arrow.className?.split(' ').includes('key-red')) {
+    throw new Error('December Layer 2A red arrow is not directly below 2')
+  }
+
+  const ids = ['lh-thumb-ctrl', 'rh-thumb-alt']
+  for (const boardId of ['midgard-1a', 'midgard-1b', 'midgard-2a', 'midgard-2b']) {
+    const board = boards.find((item) => item.layout.id === boardId)
+    if (!board) throw new Error(`Missing December board: ${boardId}`)
+    for (const id of ids) {
+      const key = board.layout.keys.find((item) => item.id === id)
+      if (!key || key.primary !== 'layer' || !key.className?.split(' ').includes('key-pink')) {
+        throw new Error(`December ${boardId} layer key ${id} is not pink`)
+      }
+      const classes = key.className.split(' ').filter(Boolean)
+      classes[classes.indexOf('key-pink')] = 'key-red'
+      key.className = classes.join(' ')
+    }
+  }
+
+  const permille = boards.flatMap((board) => board.layout.keys).filter((item) => item.primary === '‰' && item.primary.codePointAt(0) === 0x2030)
+  if (permille.length !== 1 || !permille[0].className?.split(' ').includes('key-pink')) {
+    throw new Error('December per mille key is not pink')
+  }
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1235,5 +1265,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapLayer2AHyphenAndBullet(boards)
   colorDecemberPunctuation(boards)
   colorDecemberSpaceAndOperators(boards)
+  colorDecemberLayerKeysRed(boards)
   return boards
 }
