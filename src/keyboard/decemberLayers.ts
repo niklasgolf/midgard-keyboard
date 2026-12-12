@@ -453,6 +453,44 @@ function swapCommandsWithDashAndUnderscore(boards: DecemberBoard[]): void {
   swapKeys(underscore, commandOn1B)
 }
 
+function swapQuoteAndExclamation(boards: DecemberBoard[]): void {
+  const layer1A = boards.find((item) => item.layout.id === 'midgard-1a')
+  const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
+  if (!layer1A || !layer1B) throw new Error('Missing December layer')
+
+  const key = (board: DecemberBoard, id: string): KeyboardKeyData => {
+    const found = board.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const quote = key(layer1A, 'lh-c0-r3')
+  const exclamation = key(layer1B, 'lh-c0-r2')
+  if (quote.primary !== '"' || exclamation.primary !== '!') {
+    throw new Error('December quotation mark or exclamation mark is not in the expected seat')
+  }
+  swapKeys(quote, exclamation)
+}
+
+function replaceLayer1AOperators(boards: DecemberBoard[]): void {
+  const layer1A = boards.find((item) => item.layout.id === 'midgard-1a')
+  if (!layer1A) throw new Error('Missing December Layer 1A')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer1A.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const control = key('lh-c5-r1')
+  const option = key('rh-c5-r1')
+  if (control.primary !== 'control' || option.primary !== 'option') {
+    throw new Error('December Layer 1A operator seats are not the expected modifiers')
+  }
+  setSymbol(control, '=', 'key-green')
+  setSymbol(option, '+', 'key-green')
+}
+
 const highlightLetterFrequency = true
 
 const frequentLetters = new Set([
@@ -493,5 +531,7 @@ export function createDecemberBoards(): DecemberBoard[] {
   exchangeLayer1BOuterColumns(boards)
   swapLayer1BColonAndSemicolon(boards)
   swapCommandsWithDashAndUnderscore(boards)
+  swapQuoteAndExclamation(boards)
+  replaceLayer1AOperators(boards)
   return boards
 }
