@@ -67,6 +67,7 @@ function keyOf(layer: JanuaryBoard, id: string): KeyboardKeyData {
 export function createJanuaryBoards(): JanuaryBoard[] {
   const boards = structuredClone(createDecemberBoards())
   swapLayer2AAmpersandAndBackslash(boards)
+  swapLayer2ACaretAndTilde(boards)
   placeLayer2BMouseButtons(boards)
   return boards
 }
@@ -100,6 +101,38 @@ function swapLayer2AAmpersandAndBackslash(boards: JanuaryBoard[]): void {
   applyAssignment(ampersand, left)
   if (JSON.stringify(barBefore) !== JSON.stringify(snapshot(bar))) {
     throw new Error('January Layer 2A vertical bar changed')
+  }
+}
+
+function swapLayer2ACaretAndTilde(boards: JanuaryBoard[]): void {
+  const layer = board(boards, 'midgard-2a')
+  const key = (id: string): KeyboardKeyData => keyOf(layer, id)
+  const blue = (item: KeyboardKeyData, symbol: string, point: number): boolean =>
+    item.primary === symbol &&
+    item.primary.codePointAt(0) === point &&
+    item.className === 'key-blue' &&
+    item.primaryClassName === 'key-home'
+
+  const caret = key('lh-c2-r4')
+  const tilde = key('lh-c3-r4')
+  const percent = key('lh-c4-r4')
+  if (key('lh-c2-r3').primary !== '1' || !blue(caret, '^', 0x5e)) {
+    throw new Error('January Layer 2A caret is not the left key of the blue bottom row')
+  }
+  if (!blue(tilde, '~', 0x7e) || tilde.x <= caret.x || tilde.x >= percent.x) {
+    throw new Error('January Layer 2A tilde is not between caret and percent')
+  }
+  if (!blue(percent, '%', 0x25)) {
+    throw new Error('January Layer 2A percent is not the right key of the blue bottom row')
+  }
+
+  const percentBefore = snapshot(percent)
+  const left = snapshot(caret)
+  const middle = snapshot(tilde)
+  applyAssignment(caret, middle)
+  applyAssignment(tilde, left)
+  if (JSON.stringify(percentBefore) !== JSON.stringify(snapshot(percent))) {
+    throw new Error('January Layer 2A percent key changed')
   }
 }
 
