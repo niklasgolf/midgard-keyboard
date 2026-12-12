@@ -1401,6 +1401,41 @@ function arrangeLayer2BModifiers(boards: DecemberBoard[]): void {
   swapKeys(key('rh-c3-r0'), key('rh-c1-r3'))
 }
 
+function replaceLayer2BOuterShifts(boards: DecemberBoard[]): void {
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2B) throw new Error('Missing December Layer 2B')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const isShift = (item: KeyboardKeyData): boolean =>
+    item.primary === 'shift' &&
+    item.secondary?.[0]?.text === '↑' &&
+    (item.className?.split(' ').includes('key-yellow') ?? false)
+
+  const leftShift = key('lh-thumb-layer')
+  const rightShift = key('rh-thumb-mod')
+  if (!isShift(leftShift) || !isShift(rightShift)) {
+    throw new Error('December Layer 2B shift keys are not below Escape and Return')
+  }
+
+  const abovePageUp = key('lh-c1-r0')
+  if (key('lh-c1-r1').primary !== 'PgUp' || abovePageUp.primary !== '⌘\n⌥\n⌃') {
+    throw new Error('December Layer 2B combined modifier is not directly above PgUp')
+  }
+
+  const aboveO = key('rh-c1-r0')
+  if (key('rh-c1-r1').primary !== 'Ö' || aboveO.primary !== '↓' || !aboveO.className?.split(' ').includes('key-red')) {
+    throw new Error('December Layer 2B down arrow is not directly above Ö')
+  }
+
+  applyAssignment(abovePageUp, snapshot(leftShift))
+  applyAssignment(aboveO, snapshot(rightShift))
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1510,5 +1545,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   replaceDecemberThumbKeys(boards)
   replaceDecemberLayerSelectors(boards)
   arrangeLayer2BModifiers(boards)
+  replaceLayer2BOuterShifts(boards)
   return boards
 }
