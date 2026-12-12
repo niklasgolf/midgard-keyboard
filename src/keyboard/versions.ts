@@ -1,5 +1,6 @@
 import type { DecemberBoard } from './decemberLayers.ts'
 import { createDecemberBoards } from './decemberLayers.ts'
+import { createJanuaryBoards } from './januaryLayers.ts'
 import { midgardBoards } from './midgardLayers.ts'
 
 export type KeyboardVersion = {
@@ -18,10 +19,15 @@ export const keyboardVersions: KeyboardVersion[] = [
     id: '2026-dec',
     label: '2026 dec',
     boards: createDecemberBoards()
+  },
+  {
+    id: '2027-jan',
+    label: '2027 jan',
+    boards: createJanuaryBoards()
   }
 ]
 
-export const defaultKeyboardVersionId = '2026-dec'
+export const defaultKeyboardVersionId = '2027-jan'
 
 export function keyboardVersion(id: string): KeyboardVersion {
   const version = keyboardVersions.find((item) => item.id === id)
