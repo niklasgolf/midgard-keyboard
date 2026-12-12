@@ -734,6 +734,37 @@ function swapLayer2APermilleAndModifier(boards: DecemberBoard[]): void {
   swapKeys(permille, modifier)
 }
 
+function replaceLayer2AOperators(boards: DecemberBoard[]): void {
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  if (!layer2A) throw new Error('Missing December Layer 2A')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2A.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const nine = key('lh-c4-r1')
+  const equals = key('lh-c5-r1')
+  if (nine.primary !== '9' || equals.primary !== '+' || !equals.className?.split(' ').includes('key-blue')) {
+    throw new Error('December Layer 2A plus is not directly to the right of 9')
+  }
+
+  const parenthesis = key('rh-c4-r1')
+  const plus = key('rh-c5-r1')
+  if (parenthesis.primary !== ')' || plus.primary !== '⌘\n⌥\n⌃' || !plus.className?.split(' ').includes('key-yellow')) {
+    throw new Error('December Layer 2A combined modifier is not directly to the left of )')
+  }
+
+  const rotatedEquals = key('lh-thumb-layer')
+  if (rotatedEquals.primary !== '=' || !rotatedEquals.className?.split(' ').includes('key-blue')) {
+    throw new Error('December Layer 2A rotated equals is not in the expected seat')
+  }
+
+  setSymbol(equals, '=', 'key-green')
+  setSymbol(plus, '+', 'key-green')
+}
+
 function colorDecemberSpaceKeys(boards: DecemberBoard[]): void {
   for (const id of ['midgard-1a', 'midgard-1b', 'midgard-2a', 'midgard-2b']) {
     const board = boards.find((item) => item.layout.id === id)
@@ -836,6 +867,7 @@ export function createDecemberBoards(): DecemberBoard[] {
   replaceLayer2BOperators(boards)
   swapLayer2AAtAndPermille(boards)
   swapLayer2APermilleAndModifier(boards)
+  replaceLayer2AOperators(boards)
   colorDecemberSpaceKeys(boards)
   return boards
 }
