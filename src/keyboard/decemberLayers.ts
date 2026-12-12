@@ -2218,6 +2218,7 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapLayer1BDashAndLayer2BArrow(boards)
   clearLayer1BRightTopRow(boards)
   assignLayer2ASystemIcons(boards)
+  clearLayer2BRightPlaceholders(boards)
   return boards
 }
 
@@ -2258,4 +2259,58 @@ function assignLayer2ASystemIcons(boards: DecemberBoard[]): void {
     target.icon = iconId
     target.ariaLabel = systemIcons[iconId].label
   }
+}
+
+function clearLayer2BRightPlaceholders(boards: DecemberBoard[]): void {
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2B) throw new Error('Missing December Layer 2B')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const colored = (item: KeyboardKeyData, symbol: string, point: number, color: string): boolean =>
+    item.primary === symbol &&
+    item.primary.codePointAt(0) === point &&
+    (item.className?.split(' ').includes(color) ?? false) &&
+    !item.icon
+  const emptyPurple = (item: KeyboardKeyData): boolean =>
+    item.primary === '' &&
+    (item.className?.split(' ').includes('key-purple') ?? false) &&
+    !item.secondary?.length &&
+    !item.primaryClassName &&
+    !item.icon
+
+  const donor = key('lh-c0-r0')
+  if (!emptyPurple(donor)) throw new Error('December Layer 2B outer column is not an empty purple key')
+
+  const up = key('rh-c4-r4')
+  if (key('rh-c4-r3').primary !== 'space' || !colored(up, '↑', 0x2191, 'key-red')) {
+    throw new Error('December Layer 2B up arrow is not directly below Space')
+  }
+
+  const optionDelete = key('rh-c3-r3')
+  const right = key('rh-c3-r4')
+  if (
+    optionDelete.primary !== '⌦' ||
+    optionDelete.secondary?.[0]?.text !== '⌥' ||
+    !colored(right, '→', 0x2192, 'key-red')
+  ) {
+    throw new Error('December Layer 2B right arrow is not directly below Option Forward Delete')
+  }
+
+  const left = key('rh-c1-r3')
+  if (!emptyPurple(key('rh-c1-r2')) || !colored(left, '←', 0x2190, 'key-red')) {
+    throw new Error('December Layer 2B left arrow is not directly below the former ö key')
+  }
+
+  const forwardDelete = key('rh-c2-r3')
+  const colon = key('rh-c2-r4')
+  if (forwardDelete.primary !== '⌦' || forwardDelete.secondary?.length || !colored(colon, ':', 0x3a, 'key-orange')) {
+    throw new Error('December Layer 2B colon is not directly below Forward Delete')
+  }
+
+  const blank = snapshot(donor)
+  for (const target of [up, right, left, colon]) applyAssignment(target, blank)
 }
