@@ -688,6 +688,41 @@ function replaceLayer2BOperators(boards: DecemberBoard[]): void {
   setSymbol(plus, '+', 'key-green')
 }
 
+function swapLayer2AAtAndPermille(boards: DecemberBoard[]): void {
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  if (!layer2A) throw new Error('Missing December Layer 2A')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2A.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const at = key('rh-c5-r1')
+  const permille = key('rh-c1-r0')
+  if (at.primary !== '@' || !at.className?.split(' ').includes('key-blue')) {
+    throw new Error('December Layer 2A at sign is not in the expected seat')
+  }
+  if (permille.primary !== '‰' || permille.primary.codePointAt(0) !== 0x2030 || !permille.className?.split(' ').includes('key-pink')) {
+    throw new Error('December Layer 2A per mille sign is not in the expected seat')
+  }
+  swapKeys(at, permille)
+}
+
+function colorDecemberSpaceKeys(boards: DecemberBoard[]): void {
+  for (const id of ['midgard-1a', 'midgard-1b', 'midgard-2a', 'midgard-2b']) {
+    const board = boards.find((item) => item.layout.id === id)
+    if (!board) throw new Error(`Missing December board: ${id}`)
+    const spaces = board.layout.keys.filter((item) => item.primary === 'space')
+    if (spaces.length !== 1) throw new Error(`December ${id} does not have one space key`)
+    const classes = (spaces[0].className ?? '').split(' ').filter(Boolean)
+    const color = classes.indexOf('key-orange')
+    if (color === -1) throw new Error(`December ${id} space key is not orange`)
+    classes[color] = 'key-green'
+    spaces[0].className = classes.join(' ')
+  }
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -728,8 +763,8 @@ function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
 const highlightLetterFrequency = true
 
 const frequentLetters = new Set([
-  'z', 'j', 'q', 'x', 'k', 'v', 'b', 'p', 'g', 'w', 'å', 'ä', 'ö',
-  'Z', 'J', 'Q', 'X', 'K', 'V', 'B', 'P', 'G', 'W', 'Å', 'Ä', 'Ö'
+  'z', 'j', 'q', 'x', 'k', 'v', 'b', 'w', 'å', 'ä', 'ö',
+  'Z', 'J', 'Q', 'X', 'K', 'V', 'B', 'W', 'Å', 'Ä', 'Ö'
 ])
 
 function highlightFrequentLetters(board: DecemberBoard): void {
@@ -774,5 +809,7 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapLayer2AControls(boards)
   swapLayer2BControls(boards)
   replaceLayer2BOperators(boards)
+  swapLayer2AAtAndPermille(boards)
+  colorDecemberSpaceKeys(boards)
   return boards
 }
