@@ -568,6 +568,43 @@ function moveFunctionKeysToLayer1A(boards: DecemberBoard[]): void {
   }
 }
 
+function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
+  const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
+  if (!layer1B) throw new Error('Missing December Layer 1B')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer1B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const seats = [
+    'lh-c0-r0',
+    'lh-c1-r0',
+    'lh-c2-r0',
+    'lh-c3-r0',
+    'lh-c4-r0',
+    'lh-c5-r0',
+    'rh-c5-r0',
+    'rh-c4-r0'
+  ]
+  const expected = ['—', 'F13', 'F14', 'F15', 'F16', 'F17', 'F18', 'F19']
+  const originals = seats.map((id, index) => {
+    const found = key(id)
+    if (found.primary !== expected[index]) {
+      throw new Error(`December Layer 1B shift seat is not ${expected[index]}`)
+    }
+    if (index === 0 && found.primary.codePointAt(0) !== 0x2014) {
+      throw new Error('December Layer 1B em dash is not U+2014')
+    }
+    return snapshot(found)
+  })
+
+  seats.forEach((id, index) => {
+    applyAssignment(key(id), originals[(index + 1) % seats.length])
+  })
+}
+
 const highlightLetterFrequency = true
 
 const frequentLetters = new Set([
@@ -613,5 +650,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   replaceLayer1BOperators(boards)
   swapAcuteAndCommand(boards)
   moveFunctionKeysToLayer1A(boards)
+  shiftLayer1BFunctionKeys(boards)
   return boards
 }
