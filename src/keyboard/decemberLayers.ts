@@ -1470,6 +1470,91 @@ function replaceLayer2BOuterFunctionKeys(boards: DecemberBoard[]): void {
   applyAssignment(right, snapshot(donor))
 }
 
+function preserveLayer2ASymbols(boards: DecemberBoard[]): void {
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2A || !layer2B) throw new Error('Missing December layer')
+
+  const key = (board: DecemberBoard, id: string): KeyboardKeyData => {
+    const found = board.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const colored = (item: KeyboardKeyData, color: string): boolean => item.className?.split(' ').includes(color) ?? false
+  const shortcut = (item: KeyboardKeyData, letter: string): boolean =>
+    item.primary === letter && item.secondary?.[0]?.text === '⌘'
+  const command = (item: KeyboardKeyData): boolean =>
+    item.primary === 'command' && item.secondary?.[0]?.text === '⌘' && colored(item, 'key-yellow')
+
+  const permille = key(layer2A, 'lh-c1-r0')
+  const commandBelowCut = key(layer2B, 'lh-c2-r4')
+  if (permille.primary !== '‰' || permille.primary.codePointAt(0) !== 0x2030 || !colored(permille, 'key-pink')) {
+    throw new Error('December Layer 2A per mille sign is not in the expected seat')
+  }
+  if (!shortcut(key(layer2B, 'lh-c2-r3'), 'X') || !command(commandBelowCut)) {
+    throw new Error('December Layer 2B command is not directly below Command X')
+  }
+  swapKeys(permille, commandBelowCut)
+
+  const bullet = key(layer2A, 'lh-c0-r0')
+  const up = key(layer2B, 'lh-c3-r4')
+  if (bullet.primary !== '•' || bullet.primary.codePointAt(0) !== 0x2022 || !colored(bullet, 'key-orange') || key(layer2A, 'lh-c0-r1').primary !== '^') {
+    throw new Error('December Layer 2A bullet is not directly above ^')
+  }
+  if (!shortcut(key(layer2B, 'lh-c3-r3'), 'C') || up.primary !== '↑' || !colored(up, 'key-red')) {
+    throw new Error('December Layer 2B up arrow is not directly below Command C')
+  }
+  swapKeys(bullet, up)
+
+  const tilde = key(layer2A, 'rh-c2-r0')
+  const leftArrow = key(layer2B, 'rh-c4-r4')
+  if (tilde.primary !== '~' || tilde.primary.codePointAt(0) !== 0x7e || !colored(tilde, 'key-blue')) {
+    throw new Error('December Layer 2A tilde is not in the expected seat')
+  }
+  if (key(layer2B, 'rh-c4-r3').primary !== 'space' || leftArrow.primary !== '←' || !colored(leftArrow, 'key-red')) {
+    throw new Error('December Layer 2B left arrow is not directly below Space')
+  }
+  swapKeys(tilde, leftArrow)
+}
+
+function clearLayer2PurplePlaceholders(boards: DecemberBoard[]): void {
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2A || !layer2B) throw new Error('Missing December layer')
+
+  const key = (board: DecemberBoard, id: string): KeyboardKeyData => {
+    const found = board.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const preserved = [
+    [key(layer2B, 'lh-c2-r4'), '‰', 0x2030, 'key-pink'],
+    [key(layer2B, 'lh-c3-r4'), '•', 0x2022, 'key-orange'],
+    [key(layer2B, 'rh-c4-r4'), '~', 0x7e, 'key-blue']
+  ] as const
+  for (const [item, symbol, point, color] of preserved) {
+    if (item.primary !== symbol || item.primary.codePointAt(0) !== point || !item.className?.split(' ').includes(color)) {
+      throw new Error(`December Layer 2B is missing preserved symbol ${symbol}`)
+    }
+  }
+
+  const topRow = [
+    'lh-c0-r0', 'lh-c1-r0', 'lh-c2-r0', 'lh-c3-r0', 'lh-c4-r0', 'lh-c5-r0',
+    'rh-c5-r0', 'rh-c4-r0', 'rh-c3-r0', 'rh-c2-r0', 'rh-c1-r0', 'rh-c0-r0'
+  ]
+  for (const id of topRow) {
+    applyAssignment(key(layer2A, id), { primary: '', className: 'key-purple' })
+  }
+
+  for (const id of ['lh-c0-r0', 'rh-c0-r0']) {
+    const found = key(layer2B, id)
+    if (found.primary !== 'F1' || !found.className?.split(' ').includes('key-purple')) {
+      throw new Error('December Layer 2B outer function key is not purple F1')
+    }
+    applyAssignment(found, { primary: '', className: 'key-purple' })
+  }
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1581,5 +1666,7 @@ export function createDecemberBoards(): DecemberBoard[] {
   arrangeLayer2BModifiers(boards)
   replaceLayer2BOuterShifts(boards)
   replaceLayer2BOuterFunctionKeys(boards)
+  preserveLayer2ASymbols(boards)
+  clearLayer2PurplePlaceholders(boards)
   return boards
 }
