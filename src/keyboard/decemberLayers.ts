@@ -1813,6 +1813,47 @@ function swapLayer2ACaretAndBackslash(boards: DecemberBoard[]): void {
   swapKeys(caret, control)
 }
 
+function swapLayer2ATildeAndPercent(boards: DecemberBoard[]): void {
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2A || !layer2B) throw new Error('Missing December layer')
+
+  const key = (board: DecemberBoard, id: string): KeyboardKeyData => {
+    const found = board.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+  const colored = (item: KeyboardKeyData, symbol: string, point: number, color: string): boolean =>
+    item.primary === symbol &&
+    item.primary.codePointAt(0) === point &&
+    (item.className?.split(' ').includes(color) ?? false)
+
+  const caret = key(layer2A, 'lh-c2-r4')
+  if (key(layer2A, 'lh-c2-r3').primary !== '1' || !colored(caret, '^', 0x5e, 'key-green')) {
+    throw new Error('December Layer 2A caret is not directly below 1')
+  }
+
+  const up = key(layer2A, 'lh-c3-r4')
+  const tilde = key(layer2B, 'rh-c4-r4')
+  if (key(layer2A, 'lh-c3-r3').primary !== '2' || !colored(up, '↑', 0x2191, 'key-red')) {
+    throw new Error('December Layer 2A up arrow is not directly below 2')
+  }
+  if (!colored(tilde, '~', 0x7e, 'key-blue')) {
+    throw new Error('December Layer 2B tilde is not in the expected seat')
+  }
+  swapKeys(tilde, up)
+
+  const down = key(layer2A, 'lh-c4-r4')
+  const percent = key(layer2A, 'rh-c0-r1')
+  if (key(layer2A, 'lh-c4-r3').primary !== '3' || !colored(down, '↓', 0x2193, 'key-red')) {
+    throw new Error('December Layer 2A down arrow is not directly below 3')
+  }
+  if (!colored(percent, '%', 0x25, 'key-blue')) {
+    throw new Error('December Layer 2A percent sign is not in the expected seat')
+  }
+  swapKeys(percent, down)
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1934,5 +1975,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapLayer1AExclamationAndApostrophe(boards)
   swapLayer2AGreenSymbols(boards)
   swapLayer2ACaretAndBackslash(boards)
+  swapLayer2ATildeAndPercent(boards)
   return boards
 }
