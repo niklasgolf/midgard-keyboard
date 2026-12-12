@@ -1293,6 +1293,57 @@ function replaceDecemberThumbKeys(boards: DecemberBoard[]): void {
   }
 }
 
+function replaceDecemberLayerSelectors(boards: DecemberBoard[]): void {
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  const arrow = layer2A?.layout.keys.find((item) => item.id === 'lh-c3-r4')
+  const two = layer2A?.layout.keys.find((item) => item.id === 'lh-c3-r3')
+  if (two?.primary !== '2' || arrow?.primary !== '↑' || !arrow.className?.split(' ').includes('key-red')) {
+    throw new Error('December Layer 2A red arrow is not directly below 2')
+  }
+
+  const seats: [string, string][] = [
+    ['lh-thumb-shift', '1A'],
+    ['lh-thumb-ctrl', '2A'],
+    ['rh-thumb-alt', '2B'],
+    ['rh-thumb-space', '1B']
+  ]
+
+  for (const id of ['midgard-1a', 'midgard-1b', 'midgard-2a', 'midgard-2b']) {
+    const board = boards.find((item) => item.layout.id === id)
+    if (!board) throw new Error(`Missing December board: ${id}`)
+    const key = (seat: string): KeyboardKeyData => {
+      const found = board.layout.keys.find((item) => item.id === seat)
+      if (!found) throw new Error(`Missing December key: ${seat}`)
+      return found
+    }
+
+    const isShift = (item: KeyboardKeyData): boolean =>
+      item.primary === 'shift' &&
+      item.secondary?.[0]?.text === '↑' &&
+      (item.className?.split(' ').includes('key-yellow') ?? false)
+    if (!isShift(key('lh-thumb-layer')) || !isShift(key('rh-thumb-mod'))) {
+      throw new Error(`December ${id} shift keys are not outside the thumb row`)
+    }
+
+    for (const [seat] of seats) {
+      const found = key(seat)
+      if (found.primary !== 'F1' || !found.className?.split(' ').includes('key-purple')) {
+        throw new Error(`December ${id} ${seat} is not an F1 placeholder`)
+      }
+    }
+
+    for (const [seat, label] of seats) {
+      applyAssignment(key(seat), {
+        primary: label,
+        primaryPlacement: 'center',
+        primaryClassName: 'key-home key-fit',
+        className: 'key-red',
+        ariaLabel: label
+      })
+    }
+  }
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1400,5 +1451,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapDecemberOperators(boards)
   swapDecemberShifts(boards)
   replaceDecemberThumbKeys(boards)
+  replaceDecemberLayerSelectors(boards)
   return boards
 }
