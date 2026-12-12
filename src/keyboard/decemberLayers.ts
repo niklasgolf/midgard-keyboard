@@ -1344,6 +1344,63 @@ function replaceDecemberLayerSelectors(boards: DecemberBoard[]): void {
   }
 }
 
+function arrangeLayer2BModifiers(boards: DecemberBoard[]): void {
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2B) throw new Error('Missing December Layer 2B')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2B.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const yellow = (item: KeyboardKeyData): boolean => item.className?.split(' ').includes('key-yellow') ?? false
+  const named = (item: KeyboardKeyData, name: string, glyph: string): boolean =>
+    item.primary === name && item.secondary?.[0]?.text === glyph && yellow(item)
+  const combined = (item: KeyboardKeyData): boolean => item.primary === '⌘\n⌥\n⌃' && yellow(item)
+
+  if (key('lh-c2-r1').primary !== 'PgDn' || !combined(key('lh-c2-r0'))) {
+    throw new Error('December Layer 2B combined modifier is not directly above PgDn')
+  }
+  if (key('lh-c3-r1').primary !== 'Home' || key('lh-c3-r0').primary !== '/') {
+    throw new Error('December Layer 2B slash is not directly above Home')
+  }
+  if (key('lh-c4-r1').primary !== 'End' || !named(key('lh-c4-r0'), 'option', '⌥')) {
+    throw new Error('December Layer 2B option is not directly above End')
+  }
+  if (key('lh-c5-r1').primary !== '+' || !named(key('lh-c5-r0'), 'control', '⌃')) {
+    throw new Error('December Layer 2B control is not directly above +')
+  }
+  if (!named(key('lh-c0-r1'), 'command', '⌘')) {
+    throw new Error('December Layer 2B left command is not in the expected seat')
+  }
+
+  if (key('rh-c5-r1').primary !== '=' || !named(key('rh-c5-r0'), 'control', '⌃')) {
+    throw new Error('December Layer 2B control is not directly above =')
+  }
+  const commandBackspace = key('rh-c4-r1')
+  if (commandBackspace.primary !== '⌫' || commandBackspace.secondary?.[0]?.text !== '⌘' || !named(key('rh-c4-r0'), 'option', '⌥')) {
+    throw new Error('December Layer 2B option is not directly above Command Backspace')
+  }
+  if (key('rh-c3-r1').primary !== 'Å' || key('rh-c3-r0').primary !== '←') {
+    throw new Error('December Layer 2B left arrow is not directly above Å')
+  }
+  if (key('rh-c2-r1').primary !== 'Ä' || key('rh-c2-r0').primary !== '↑') {
+    throw new Error('December Layer 2B up arrow is not directly above Ä')
+  }
+  if (!combined(key('rh-c0-r0')) || !named(key('rh-c1-r3'), 'command', '⌘')) {
+    throw new Error('December Layer 2B right modifiers are not in the expected seats')
+  }
+
+  swapKeys(key('lh-c2-r0'), key('lh-c5-r0'))
+  swapKeys(key('lh-c3-r0'), key('lh-c4-r0'))
+  swapKeys(key('lh-c4-r0'), key('lh-c0-r1'))
+  swapKeys(key('rh-c5-r0'), key('rh-c2-r0'))
+  swapKeys(key('rh-c5-r0'), key('rh-c0-r0'))
+  swapKeys(key('rh-c4-r0'), key('rh-c1-r3'))
+  swapKeys(key('rh-c3-r0'), key('rh-c1-r3'))
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1452,5 +1509,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapDecemberShifts(boards)
   replaceDecemberThumbKeys(boards)
   replaceDecemberLayerSelectors(boards)
+  arrangeLayer2BModifiers(boards)
   return boards
 }
