@@ -1115,6 +1115,24 @@ function colorDecemberPunctuation(boards: DecemberBoard[]): void {
   }
 }
 
+function colorDecemberSpaceAndOperators(boards: DecemberBoard[]): void {
+  for (const id of ['midgard-1a', 'midgard-1b', 'midgard-2a', 'midgard-2b']) {
+    const board = boards.find((item) => item.layout.id === id)
+    if (!board) throw new Error(`Missing December board: ${id}`)
+    for (const symbol of ['space', '+', '=']) {
+      const matches = board.layout.keys.filter((item) => item.primary === symbol && item.className?.split(' ').includes('key-green'))
+      if (matches.length !== 1) throw new Error(`December ${id} does not have one green ${symbol} key`)
+      const classes = (matches[0].className ?? '').split(' ').filter(Boolean)
+      classes[classes.indexOf('key-green')] = 'key-orange'
+      matches[0].className = classes.join(' ')
+    }
+  }
+
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  const blueEquals = layer2A?.layout.keys.filter((item) => item.primary === '=' && item.className?.split(' ').includes('key-blue')) ?? []
+  if (blueEquals.length !== 1) throw new Error('December Layer 2A blue equals key is missing')
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1216,5 +1234,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapLayer2AAmpersandPipeAndBackslash(boards)
   swapLayer2AHyphenAndBullet(boards)
   colorDecemberPunctuation(boards)
+  colorDecemberSpaceAndOperators(boards)
   return boards
 }
