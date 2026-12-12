@@ -987,6 +987,56 @@ function swapLayer2AAtCaretAndModifiers(boards: DecemberBoard[]): void {
   swapKeys(caret, option)
 }
 
+function swapLayer2AAmpersandPipeAndBackslash(boards: DecemberBoard[]): void {
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  if (!layer2A) throw new Error('Missing December Layer 2A')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2A.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const yellow = (item: KeyboardKeyData, name: string, glyph: string): boolean =>
+    item.primary === name &&
+    item.secondary?.[0]?.text === glyph &&
+    (item.className?.split(' ').includes('key-yellow') ?? false)
+
+  const at = key('rh-c1-r3')
+  const ampersand = key('lh-c3-r0')
+  const control = key('rh-c0-r3')
+  if (at.primary !== '@') throw new Error('December Layer 2A at sign is not in the expected seat')
+  if (ampersand.primary !== '&' || !ampersand.className?.split(' ').includes('key-blue')) {
+    throw new Error('December Layer 2A ampersand is not in the expected seat')
+  }
+  if (!yellow(control, 'control', '⌃')) {
+    throw new Error('December Layer 2A control is not directly to the right of @')
+  }
+  swapKeys(ampersand, control)
+
+  const bracket = key('rh-c1-r2')
+  const pipe = key('lh-c2-r0')
+  const option = key('rh-c0-r2')
+  if (bracket.primary !== '[') throw new Error('December Layer 2A opening bracket is not in the expected seat')
+  if (pipe.primary !== '|' || !pipe.className?.split(' ').includes('key-blue')) {
+    throw new Error('December Layer 2A pipe is not in the expected seat')
+  }
+  if (!yellow(option, 'option', '⌥')) {
+    throw new Error('December Layer 2A option is not directly to the right of [')
+  }
+  swapKeys(pipe, option)
+
+  const backslash = key('lh-c1-r0')
+  const permille = key('lh-c0-r3')
+  if (backslash.primary !== '\\' || backslash.primary.codePointAt(0) !== 0x5c || !backslash.className?.split(' ').includes('key-blue')) {
+    throw new Error('December Layer 2A backslash is not in the left-hand top row')
+  }
+  if (permille.primary !== '‰' || permille.primary.codePointAt(0) !== 0x2030 || !permille.className?.split(' ').includes('key-pink')) {
+    throw new Error('December Layer 2A per mille sign is not at the bottom of the outermost left column')
+  }
+  swapKeys(backslash, permille)
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -1085,5 +1135,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapLayer2APercentAndPermille(boards)
   swapLayer2ASymbolsAndModifiers(boards)
   swapLayer2AAtCaretAndModifiers(boards)
+  swapLayer2AAmpersandPipeAndBackslash(boards)
   return boards
 }
