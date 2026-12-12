@@ -74,7 +74,7 @@ function createKeyboardTitle(layout: KeyboardLayout): HTMLElement {
 
   title.append(kicker)
 
-  if (layout.id === 'midgard-2b') {
+  if (layout.id === 'midgard-2b' && layout.title.centerNote !== false) {
     const note = document.createElement('p')
     note.className = 'keyboard-title-note'
     note.append(

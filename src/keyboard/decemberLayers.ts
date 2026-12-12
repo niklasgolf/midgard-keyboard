@@ -2225,6 +2225,7 @@ export function createDecemberBoards(): DecemberBoard[] {
   raiseLayer2BDeletionKeys(boards)
   colorLayer2BSpecialCharactersPink(boards)
   replaceDecemberHomeRowThumbKeys(boards)
+  hideDecemberLayer2BCenterNote(boards)
   return boards
 }
 
@@ -2708,4 +2709,10 @@ function replaceDecemberHomeRowThumbKeys(boards: DecemberBoard[]): void {
   if (JSON.stringify(topBefore) !== JSON.stringify(topShifts.map(snapshot))) {
     throw new Error('December Layer 2B top-row Shift keys changed')
   }
+}
+
+function hideDecemberLayer2BCenterNote(boards: DecemberBoard[]): void {
+  const layer2B = boards.find((item) => item.layout.id === 'midgard-2b')
+  if (!layer2B) throw new Error('Missing December Layer 2B')
+  layer2B.layout.title.centerNote = false
 }

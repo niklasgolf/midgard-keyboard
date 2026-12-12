@@ -50,6 +50,7 @@ export type CenterControlData = {
 export type KeyboardTitle = {
   kicker: string
   layer: string
+  centerNote?: boolean
 }
 
 export type KeyboardLayout = {
