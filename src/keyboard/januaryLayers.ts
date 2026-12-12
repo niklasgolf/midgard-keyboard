@@ -69,6 +69,7 @@ export function createJanuaryBoards(): JanuaryBoard[] {
   swapLayer2AAmpersandAndBackslash(boards)
   swapLayer2ACaretAndTilde(boards)
   placeLayer2BMouseButtons(boards)
+  clearLayer2BTopRow(boards)
   return boards
 }
 
@@ -222,5 +223,98 @@ function placeLayer2BMouseButtons(boards: JanuaryBoard[]): void {
   }
   if (JSON.stringify(top) !== JSON.stringify(snapshot(column[0]))) {
     throw new Error('January Layer 2B top outer key changed')
+  }
+}
+
+const layer2BTopRow = [
+  'lh-c0-r0',
+  'lh-c1-r0',
+  'lh-c2-r0',
+  'lh-c3-r0',
+  'lh-c4-r0',
+  'lh-c5-r0',
+  'rh-c5-r0',
+  'rh-c4-r0',
+  'rh-c3-r0',
+  'rh-c2-r0',
+  'rh-c1-r0',
+  'rh-c0-r0'
+]
+
+function clearLayer2BTopRow(boards: JanuaryBoard[]): void {
+  const layer = board(boards, 'midgard-2b')
+  const key = (id: string): KeyboardKeyData => keyOf(layer, id)
+  const named = (item: KeyboardKeyData, name: string, glyph: string): boolean =>
+    item.primary === name &&
+    item.secondary?.length === 1 &&
+    item.secondary[0]?.text === glyph &&
+    item.className === 'key-yellow' &&
+    item.primaryClassName === 'label-tight'
+  const combined = (item: KeyboardKeyData): boolean =>
+    item.primary === '⌘\n⌥\n⌃' &&
+    item.className === 'key-yellow' &&
+    item.primaryClassName === 'key-mods' &&
+    !item.secondary?.length
+  const emptyPurple = (item: KeyboardKeyData): boolean =>
+    item.primary === '' &&
+    item.className === 'key-purple' &&
+    !item.secondary?.length &&
+    !item.primaryClassName &&
+    !item.primarySize &&
+    !item.icon &&
+    !item.variant
+
+  const row = layer2BTopRow.map(key)
+  if (!emptyPurple(row[0]) || !emptyPurple(row[11])) {
+    throw new Error('January Layer 2B outer top keys are not empty purple')
+  }
+  if (
+    !named(row[1], 'shift', '↑') ||
+    !named(row[2], 'control', '⌃') ||
+    !named(row[3], 'option', '⌥') ||
+    !named(row[4], 'command', '⌘') ||
+    !combined(row[5])
+  ) {
+    throw new Error('January Layer 2B left top row is not the modifier row')
+  }
+  if (
+    !combined(row[6]) ||
+    !named(row[7], 'command', '⌘') ||
+    !named(row[8], 'option', '⌥') ||
+    !named(row[9], 'control', '⌃') ||
+    !named(row[10], 'shift', '↑')
+  ) {
+    throw new Error('January Layer 2B right top row is not the modifier row')
+  }
+
+  const geometry = row.map((item) => ({
+    id: item.id,
+    x: item.x,
+    y: item.y,
+    width: item.width,
+    height: item.height,
+    rotation: item.rotation
+  }))
+  const preserved = layer.layout.keys
+    .filter((item) => !layer2BTopRow.includes(item.id))
+    .map((item) => structuredClone(item))
+
+  for (const item of row) applyAssignment(item, { primary: '', className: 'key-purple' })
+
+  if (!row.every(emptyPurple)) throw new Error('January Layer 2B top row is not twelve empty purple keys')
+  const geometryAfter = row.map((item) => ({
+    id: item.id,
+    x: item.x,
+    y: item.y,
+    width: item.width,
+    height: item.height,
+    rotation: item.rotation
+  }))
+  if (JSON.stringify(geometry) !== JSON.stringify(geometryAfter)) {
+    throw new Error('January Layer 2B top row geometry changed')
+  }
+  const remaining = layer.layout.keys.filter((item) => !layer2BTopRow.includes(item.id))
+  if (JSON.stringify(preserved) !== JSON.stringify(remaining)) {
+    throw new Error('January Layer 2B changed a key outside the top row')
   }
 }
