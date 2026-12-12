@@ -1,28 +1,21 @@
-import type { KeyboardKeyData } from './KeyboardKey.ts'
+import type { KeyGeometry, KeyboardKeyData } from './KeyboardKey.ts'
 import { renderKeyboardKey } from './Keyboard.ts'
+import { go60Geometry } from './go60Layout.ts'
 
-const keySize = 65
-const columnPitch = 70
-const pinkyDrop = 35
-const thumbReach = 84
-const thumbDrop = 76
-const stagePad = 2
-const stageHeight = 158
-
-type ModifierSeat = {
+type LetterSeat = {
   id: string
   letter: string
   glyph: string
   name: string
-  x: number
-  y: number
 }
 
-type ThumbSeat = {
+type ComboSeat = {
   id: string
-  x: number
-  y: number
-  rotation: number
+  primary: string
+  primarySize: number
+  primaryClassName: string
+  className: string
+  ariaLabel: string
 }
 
 type HandDefinition = {
@@ -31,9 +24,9 @@ type HandDefinition = {
   holdLabel: string
   releaseLabel: string
   thumbLabel: string
-  stageWidth: number
-  seats: ModifierSeat[]
-  thumb: ThumbSeat
+  thumbId: string
+  seats: LetterSeat[]
+  combo: ComboSeat
 }
 
 type HandDemo = {
@@ -42,11 +35,20 @@ type HandDemo = {
   keyHeld: boolean
   latched: boolean
   letters: HTMLElement[]
+  combo: HTMLElement
   thumb: HTMLElement
   button: HTMLButtonElement
   status: HTMLParagraphElement
-  root: HTMLElement
+  keys: HTMLElement
+  controls: HTMLElement
   endHold: ((event: PointerEvent) => void) | null
+}
+
+type Bounds = {
+  minX: number
+  minY: number
+  maxX: number
+  maxY: number
 }
 
 const leftHand: HandDefinition = {
@@ -55,18 +57,20 @@ const leftHand: HandDefinition = {
   holdLabel: 'Hold left Home Row',
   releaseLabel: 'Release left Home Row',
   thumbLabel: 'Left Home Row thumb',
-  stageWidth: 362,
+  thumbId: 'lh-thumb-layer',
   seats: [
-    { id: 'lh-c1-r2', letter: 'a', glyph: '⌃', name: 'control', x: stagePad, y: stagePad + pinkyDrop },
-    { id: 'lh-c2-r2', letter: 'r', glyph: '⌥', name: 'option', x: stagePad + columnPitch, y: stagePad },
-    { id: 'lh-c3-r2', letter: 's', glyph: '⇧', name: 'shift', x: stagePad + columnPitch * 2, y: stagePad },
-    { id: 'lh-c4-r2', letter: 't', glyph: '⌘', name: 'command', x: stagePad + columnPitch * 3, y: stagePad }
+    { id: 'lh-c1-r2', letter: 'a', glyph: '⌃', name: 'control' },
+    { id: 'lh-c2-r2', letter: 'r', glyph: '⌥', name: 'option' },
+    { id: 'lh-c3-r2', letter: 's', glyph: '⇧', name: 'shift' },
+    { id: 'lh-c4-r2', letter: 't', glyph: '⌘', name: 'command' }
   ],
-  thumb: {
-    id: 'lh-thumb-layer',
-    x: stagePad + columnPitch * 3 + thumbReach,
-    y: stagePad + thumbDrop,
-    rotation: 12.5
+  combo: {
+    id: 'lh-c4-r3',
+    primary: 'v',
+    primarySize: 18,
+    primaryClassName: 'key-home key-frequency',
+    className: 'key-blue',
+    ariaLabel: 'v'
   }
 }
 
@@ -76,29 +80,88 @@ const rightHand: HandDefinition = {
   holdLabel: 'Hold right Home Row',
   releaseLabel: 'Release right Home Row',
   thumbLabel: 'Right Home Row thumb',
-  stageWidth: 364,
+  thumbId: 'rh-thumb-mod',
   seats: [
-    { id: 'rh-c4-r2', letter: 'n', glyph: '⌘', name: 'command', x: stagePad + thumbReach, y: stagePad },
-    { id: 'rh-c3-r2', letter: 'e', glyph: '⇧', name: 'shift', x: stagePad + thumbReach + columnPitch, y: stagePad },
-    { id: 'rh-c2-r2', letter: 'i', glyph: '⌥', name: 'option', x: stagePad + thumbReach + columnPitch * 2, y: stagePad },
-    { id: 'rh-c1-r2', letter: 'o', glyph: '⌃', name: 'control', x: stagePad + thumbReach + columnPitch * 3, y: stagePad + pinkyDrop }
+    { id: 'rh-c4-r2', letter: 'n', glyph: '⌘', name: 'command' },
+    { id: 'rh-c3-r2', letter: 'e', glyph: '⇧', name: 'shift' },
+    { id: 'rh-c2-r2', letter: 'i', glyph: '⌥', name: 'option' },
+    { id: 'rh-c1-r2', letter: 'o', glyph: '⌃', name: 'control' }
   ],
-  thumb: { id: 'rh-thumb-mod', x: stagePad, y: stagePad + thumbDrop, rotation: -12.5 }
+  combo: {
+    id: 'rh-c4-r3',
+    primary: 'space',
+    primarySize: 14,
+    primaryClassName: 'label-tight',
+    className: 'key-orange',
+    ariaLabel: 'space'
+  }
+}
+
+const sceneIds = [
+  ...leftHand.seats.map((seat) => seat.id),
+  leftHand.combo.id,
+  leftHand.thumbId,
+  ...rightHand.seats.map((seat) => seat.id),
+  rightHand.combo.id,
+  rightHand.thumbId
+]
+
+function geometryFor(id: string): KeyGeometry {
+  const geometry = go60Geometry.find((item) => item.id === id)
+  if (!geometry) throw new Error(`Missing Go60 geometry: ${id}`)
+  return geometry
+}
+
+function boundsOf(geometry: KeyGeometry): Bounds {
+  const radians = geometry.rotation * Math.PI / 180
+  const cos = Math.cos(radians)
+  const sin = Math.sin(radians)
+  const corners = [
+    [0, 0],
+    [geometry.width, 0],
+    [0, geometry.height],
+    [geometry.width, geometry.height]
+  ]
+  const bounds = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity }
+  for (const [x, y] of corners) {
+    const rotatedX = geometry.x + x * cos - y * sin
+    const rotatedY = geometry.y + x * sin + y * cos
+    bounds.minX = Math.min(bounds.minX, rotatedX)
+    bounds.minY = Math.min(bounds.minY, rotatedY)
+    bounds.maxX = Math.max(bounds.maxX, rotatedX)
+    bounds.maxY = Math.max(bounds.maxY, rotatedY)
+  }
+  return bounds
+}
+
+function unionBounds(ids: string[]): Bounds {
+  return ids.map((id) => boundsOf(geometryFor(id))).reduce((bounds, item) => ({
+    minX: Math.min(bounds.minX, item.minX),
+    minY: Math.min(bounds.minY, item.minY),
+    maxX: Math.max(bounds.maxX, item.maxX),
+    maxY: Math.max(bounds.maxY, item.maxY)
+  }))
+}
+
+const scene = unionBounds(sceneIds)
+const leftCluster = unionBounds([...leftHand.seats.map((seat) => seat.id), leftHand.combo.id, leftHand.thumbId])
+const rightCluster = unionBounds([...rightHand.seats.map((seat) => seat.id), rightHand.combo.id, rightHand.thumbId])
+
+function place(id: string): KeyGeometry {
+  const geometry = geometryFor(id)
+  return {
+    ...geometry,
+    x: geometry.x - scene.minX,
+    y: geometry.y - scene.minY
+  }
 }
 
 function isActive(demo: HandDemo): boolean {
   return demo.pointerId !== null || demo.keyHeld || demo.latched
 }
 
-function letterKey(seat: ModifierSeat, active: boolean): KeyboardKeyData {
-  const geometry = {
-    id: seat.id,
-    x: seat.x,
-    y: seat.y,
-    width: keySize,
-    height: keySize,
-    rotation: 0
-  }
+function letterKey(seat: LetterSeat, active: boolean): KeyboardKeyData {
+  const geometry = place(seat.id)
   if (!active) {
     return {
       ...geometry,
@@ -121,15 +184,33 @@ function letterKey(seat: ModifierSeat, active: boolean): KeyboardKeyData {
   }
 }
 
-function thumbKey(definition: HandDefinition): KeyboardKeyData {
-  const thumb = definition.thumb
+function comboKey(seat: ComboSeat, active: boolean): KeyboardKeyData {
+  const geometry = place(seat.id)
+  if (!active) {
+    return {
+      ...geometry,
+      primary: seat.primary,
+      primarySize: seat.primarySize,
+      primaryPlacement: 'center',
+      primaryClassName: seat.primaryClassName,
+      className: seat.className,
+      ariaLabel: seat.ariaLabel
+    }
+  }
   return {
-    id: thumb.id,
-    x: thumb.x,
-    y: thumb.y,
-    width: keySize,
-    height: keySize,
-    rotation: thumb.rotation,
+    ...geometry,
+    primary: '⌘\n⌥\n⌃',
+    primarySize: 15,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-mods',
+    className: 'key-yellow',
+    ariaLabel: 'command option control'
+  }
+}
+
+function thumbKey(definition: HandDefinition): KeyboardKeyData {
+  return {
+    ...place(definition.thumbId),
     primary: 'row',
     primarySize: 20,
     primaryPlacement: 'bottom',
@@ -142,18 +223,23 @@ function thumbKey(definition: HandDefinition): KeyboardKeyData {
 
 function paint(demo: HandDemo): void {
   const active = isActive(demo)
+  const state = active ? 'modifiers' : 'normal'
   demo.letters.forEach((letter, index) => {
     const next = renderKeyboardKey(letterKey(demo.definition.seats[index], active), index)
     letter.replaceWith(next)
     demo.letters[index] = next
   })
+  const combo = renderKeyboardKey(comboKey(demo.definition.combo, active), demo.definition.seats.length)
+  demo.combo.replaceWith(combo)
+  demo.combo = combo
   demo.thumb.classList.toggle('is-active', active)
   demo.thumb.setAttribute('aria-pressed', String(active))
   demo.button.textContent = demo.latched ? demo.definition.releaseLabel : demo.definition.holdLabel
   demo.button.setAttribute('aria-pressed', String(demo.latched))
   demo.status.textContent = active ? 'Modifiers active' : 'Normal typing active'
   demo.status.classList.toggle('is-active', active)
-  demo.root.dataset.state = active ? 'modifiers' : 'normal'
+  demo.keys.dataset.state = state
+  demo.controls.dataset.state = state
 }
 
 function releasePointer(demo: HandDemo, pointerId: number): void {
@@ -212,34 +298,29 @@ function bindThumb(demo: HandDemo): void {
   })
 }
 
-function createHandDemo(definition: HandDefinition): HandDemo {
-  const root = document.createElement('section')
-  root.className = 'home-row-hand'
-  root.dataset.hand = definition.id
-  root.dataset.state = 'normal'
+function createHandDemo(definition: HandDefinition, board: HTMLElement): HandDemo {
+  const keys = document.createElement('div')
+  keys.className = 'home-row-keys'
+  keys.dataset.hand = definition.id
+  keys.dataset.state = 'normal'
+
+  const letters = definition.seats.map((seat, index) => {
+    const key = renderKeyboardKey(letterKey(seat, false), index)
+    keys.append(key)
+    return key
+  })
+  const combo = renderKeyboardKey(comboKey(definition.combo, false), definition.seats.length)
+  const thumb = renderKeyboardKey(thumbKey(definition), definition.seats.length + 1)
+  keys.append(combo, thumb)
+  board.append(keys)
+
+  const controls = document.createElement('section')
+  controls.className = 'home-row-hand'
+  controls.dataset.hand = definition.id
+  controls.dataset.state = 'normal'
 
   const heading = document.createElement('h3')
   heading.textContent = definition.heading
-
-  const stage = document.createElement('div')
-  stage.className = 'home-row-stage'
-  stage.style.setProperty('--demo-width', String(definition.stageWidth))
-  stage.style.setProperty('--demo-height', String(stageHeight))
-
-  const frame = document.createElement('div')
-  frame.className = 'home-row-frame'
-
-  const board = document.createElement('div')
-  board.className = 'home-row-board'
-  const letters = definition.seats.map((seat, index) => {
-    const key = renderKeyboardKey(letterKey(seat, false), index)
-    board.append(key)
-    return key
-  })
-  const thumb = renderKeyboardKey(thumbKey(definition), definition.seats.length)
-  board.append(thumb)
-  frame.append(board)
-  stage.append(frame)
 
   const button = document.createElement('button')
   button.type = 'button'
@@ -251,7 +332,7 @@ function createHandDemo(definition: HandDefinition): HandDemo {
   status.className = 'home-row-status'
   status.textContent = 'Normal typing active'
 
-  root.append(heading, stage, button, status)
+  controls.append(button, status)
 
   const demo: HandDemo = {
     definition,
@@ -259,10 +340,12 @@ function createHandDemo(definition: HandDefinition): HandDemo {
     keyHeld: false,
     latched: false,
     letters,
+    combo,
     thumb,
     button,
     status,
-    root,
+    keys,
+    controls,
     endHold: null
   }
   bindThumb(demo)
@@ -270,6 +353,7 @@ function createHandDemo(definition: HandDefinition): HandDemo {
     demo.latched = !demo.latched
     paint(demo)
   })
+  controls.prepend(heading)
   return demo
 }
 
@@ -281,6 +365,14 @@ function createNote(className: string, lines: string[]): HTMLParagraphElement {
     note.append(line)
   })
   return note
+}
+
+function alignRow(left: HTMLElement, right: HTMLElement): HTMLElement {
+  const row = document.createElement('div')
+  row.className = 'home-row-align'
+  right.style.gridColumn = '3'
+  row.append(left, right)
+  return row
 }
 
 export function createHomeRowModifiersPanel(): HTMLElement {
@@ -300,20 +392,41 @@ export function createHomeRowModifiersPanel(): HTMLElement {
 
   head.append(heading, meta)
 
+  const board = document.createElement('div')
+  board.className = 'home-row-board'
+  const left = createHandDemo(leftHand, board)
+  const right = createHandDemo(rightHand, board)
+
+  const frame = document.createElement('div')
+  frame.className = 'home-row-frame'
+  frame.append(board)
+
+  const center = document.createElement('div')
+  center.className = 'home-row-center'
+  center.style.setProperty('--demo-width', String(scene.maxX - scene.minX))
+  center.style.setProperty('--demo-height', String(scene.maxY - scene.minY))
+  center.style.setProperty('--left-px', String(leftCluster.maxX - scene.minX))
+  center.style.setProperty('--gap-px', String(rightCluster.minX - leftCluster.maxX))
+  center.style.setProperty('--right-px', String(scene.maxX - rightCluster.minX))
+  center.append(
+    alignRow(left.controls.querySelector('h3') as HTMLElement, right.controls.querySelector('h3') as HTMLElement),
+    frame,
+    alignRow(left.controls, right.controls)
+  )
+
   const layout = document.createElement('div')
   layout.className = 'home-row-layout'
   layout.append(
     createNote('home-row-note home-row-note-side', [
       'Hold the left Home Row key',
-      'to activate the four',
-      'left-hand modifiers.'
+      'to activate the five',
+      'left-hand modifier keys.'
     ]),
-    createHandDemo(leftHand).root,
-    createHandDemo(rightHand).root,
+    center,
     createNote('home-row-note home-row-note-side', [
       'Hold the right Home Row key',
-      'to activate the four',
-      'right-hand modifiers.'
+      'to activate the five',
+      'right-hand modifier keys.'
     ])
   )
 
