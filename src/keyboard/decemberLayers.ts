@@ -309,6 +309,33 @@ function colorOuterRightColumn(boards: DecemberBoard[]): void {
   }
 }
 
+function exchangeLayer1AOuterColumns(boards: DecemberBoard[]): void {
+  const layer1A = boards.find((item) => item.layout.id === 'midgard-1a')
+  if (!layer1A) throw new Error('Missing December Layer 1A')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer1A.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const pairs: [string, string, string, string][] = [
+    ['lh-c0-r0', 'rh-c0-r0', '⌘\n⌥\n⌃', '´'],
+    ['lh-c0-r1', 'rh-c0-r1', 'command', '`'],
+    ['lh-c0-r2', 'rh-c0-r2', 'option', "'"],
+    ['lh-c0-r3', 'rh-c0-r3', 'control', '"']
+  ]
+
+  for (const [leftId, rightId, modifier, symbol] of pairs) {
+    const left = key(leftId)
+    const right = key(rightId)
+    if (left.primary !== modifier || right.primary !== symbol) {
+      throw new Error(`December Layer 1A outer column is not in the expected seat: ${leftId}`)
+    }
+    swapKeys(left, right)
+  }
+}
+
 const highlightLetterFrequency = true
 
 const frequentLetters = new Set([
@@ -344,5 +371,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   }
   swapCrossLayerModifiers(boards)
   colorOuterRightColumn(boards)
+  exchangeLayer1AOuterColumns(boards)
   return boards
 }
