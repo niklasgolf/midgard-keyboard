@@ -560,6 +560,21 @@ body {
   letter-spacing: 0;
 }
 
+.key-mouse .key-label.key-mouse-word {
+  top: calc(50% - 20px);
+  bottom: auto;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.key-mouse .key-label[data-place="bottom"] {
+  top: calc(50% - 7px);
+  bottom: auto;
+  line-height: 1;
+}
+
 .key-label.key-frequency {
   color: #D00000;
 }
