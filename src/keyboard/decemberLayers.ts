@@ -568,6 +568,57 @@ function moveFunctionKeysToLayer1A(boards: DecemberBoard[]): void {
   }
 }
 
+function swapLayer2AControls(boards: DecemberBoard[]): void {
+  const layer2A = boards.find((item) => item.layout.id === 'midgard-2a')
+  if (!layer2A) throw new Error('Missing December Layer 2A')
+
+  const key = (id: string): KeyboardKeyData => {
+    const found = layer2A.layout.keys.find((item) => item.id === id)
+    if (!found) throw new Error(`Missing December key: ${id}`)
+    return found
+  }
+
+  const six = key('lh-c4-r2')
+  const equals = key('lh-c5-r2')
+  const tab = key('lh-thumb-layer')
+  if (six.primary !== '6' || equals.primary !== '=') {
+    throw new Error('December Layer 2A equals is not directly to the right of 6')
+  }
+  if (tab.primary !== 'tab') throw new Error('December Layer 2A tab is not in the expected seat')
+  swapKeys(equals, tab)
+
+  const parenthesis = key('rh-c4-r2')
+  const period = key('rh-c5-r2')
+  const backspace = key('rh-c2-r4')
+  if (parenthesis.primary !== '(' || period.primary !== '•') {
+    throw new Error('December Layer 2A period is not directly to the left of (')
+  }
+  if (backspace.primary !== 'backspace') {
+    throw new Error('December Layer 2A backspace is not in the expected seat')
+  }
+  swapKeys(period, backspace)
+
+  const three = key('lh-c4-r3')
+  const hyphen = key('lh-c5-r3')
+  const escape = key('lh-c2-r4')
+  if (three.primary !== '3' || hyphen.primary !== '-' || hyphen.primary.codePointAt(0) !== 0x2d) {
+    throw new Error('December Layer 2A hyphen is not directly to the right of 3')
+  }
+  if (escape.primary !== 'esc') throw new Error('December Layer 2A escape is not in the expected seat')
+  swapKeys(hyphen, escape)
+
+  const space = key('rh-c4-r3')
+  const comma = key('rh-c5-r3')
+  const returnKey = key('rh-thumb-mod')
+  if (space.primary !== 'space' || comma.primary !== ',') {
+    throw new Error('December Layer 2A comma is not directly to the left of space')
+  }
+  if (returnKey.primary !== 'return') {
+    throw new Error('December Layer 2A return is not in the expected seat')
+  }
+  swapKeys(comma, returnKey)
+}
+
 function shiftLayer1BFunctionKeys(boards: DecemberBoard[]): void {
   const layer1B = boards.find((item) => item.layout.id === 'midgard-1b')
   if (!layer1B) throw new Error('Missing December Layer 1B')
@@ -651,5 +702,6 @@ export function createDecemberBoards(): DecemberBoard[] {
   swapAcuteAndCommand(boards)
   moveFunctionKeysToLayer1A(boards)
   shiftLayer1BFunctionKeys(boards)
+  swapLayer2AControls(boards)
   return boards
 }
