@@ -375,7 +375,7 @@ function alignRow(left: HTMLElement, right: HTMLElement): HTMLElement {
   return row
 }
 
-export function createHomeRowModifiersPanel(): HTMLElement {
+export function createHomeRowModifiersPanel(editionLabel: string): HTMLElement {
   const panel = document.createElement('section')
   panel.className = 'panel home-row-panel'
   panel.dataset.panel = 'home-row-modifiers'
@@ -388,7 +388,7 @@ export function createHomeRowModifiersPanel(): HTMLElement {
 
   const meta = document.createElement('p')
   meta.className = 'panel-meta'
-  meta.textContent = 'midGard · 2027 jan'
+  meta.textContent = `midGard · ${editionLabel}`
 
   head.append(heading, meta)
 

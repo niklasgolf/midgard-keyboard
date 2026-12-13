@@ -79,16 +79,14 @@ function createKeyboardTitle(layout: KeyboardLayout): HTMLElement {
 
   title.append(kicker)
 
-  if (layout.id === 'midgard-2b' && layout.title.centerNote !== false) {
+  const noteLines = layout.title.centerNote
+  if (noteLines?.length) {
     const note = document.createElement('p')
     note.className = 'keyboard-title-note'
-    note.append(
-      document.createTextNode('Hold Tab or Return to activate Shift + Layer 2.'),
-      document.createElement('br'),
-      document.createTextNode('Quick access to å ä ö, Å Ä Ö, and arrow keys,'),
-      document.createElement('br'),
-      document.createTextNode('plus Home, PgUp, PgDn, and End.')
-    )
+    noteLines.forEach((line, index) => {
+      if (index > 0) note.append(document.createElement('br'))
+      note.append(document.createTextNode(line))
+    })
     title.append(note)
   }
 
