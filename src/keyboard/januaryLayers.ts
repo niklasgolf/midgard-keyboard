@@ -1,5 +1,6 @@
 import type { KeyboardKeyData, KeyLabel, LabelPlacement } from './KeyboardKey.ts'
 import { createDecemberBoards, type DecemberBoard } from './decemberLayers.ts'
+import { systemIconIds, systemIcons } from './systemIcons.ts'
 
 export type JanuaryBoard = DecemberBoard
 
@@ -70,6 +71,7 @@ export function createJanuaryBoards(): JanuaryBoard[] {
   swapLayer2ACaretAndTilde(boards)
   placeLayer2BMouseButtons(boards)
   clearLayer2BTopRow(boards)
+  exchangeLayer2AAndLayer1BTopRows(boards)
   return boards
 }
 
@@ -226,7 +228,7 @@ function placeLayer2BMouseButtons(boards: JanuaryBoard[]): void {
   }
 }
 
-const layer2BTopRow = [
+const topRowIds = [
   'lh-c0-r0',
   'lh-c1-r0',
   'lh-c2-r0',
@@ -264,7 +266,7 @@ function clearLayer2BTopRow(boards: JanuaryBoard[]): void {
     !item.icon &&
     !item.variant
 
-  const row = layer2BTopRow.map(key)
+  const row = topRowIds.map(key)
   if (!emptyPurple(row[0]) || !emptyPurple(row[11])) {
     throw new Error('January Layer 2B outer top keys are not empty purple')
   }
@@ -296,7 +298,7 @@ function clearLayer2BTopRow(boards: JanuaryBoard[]): void {
     rotation: item.rotation
   }))
   const preserved = layer.layout.keys
-    .filter((item) => !layer2BTopRow.includes(item.id))
+    .filter((item) => !topRowIds.includes(item.id))
     .map((item) => structuredClone(item))
 
   for (const item of row) applyAssignment(item, { primary: '', className: 'key-purple' })
@@ -313,8 +315,80 @@ function clearLayer2BTopRow(boards: JanuaryBoard[]): void {
   if (JSON.stringify(geometry) !== JSON.stringify(geometryAfter)) {
     throw new Error('January Layer 2B top row geometry changed')
   }
-  const remaining = layer.layout.keys.filter((item) => !layer2BTopRow.includes(item.id))
+  const remaining = layer.layout.keys.filter((item) => !topRowIds.includes(item.id))
   if (JSON.stringify(preserved) !== JSON.stringify(remaining)) {
     throw new Error('January Layer 2B changed a key outside the top row')
+  }
+}
+
+function exchangeLayer2AAndLayer1BTopRows(boards: JanuaryBoard[]): void {
+  const layer2A = board(boards, 'midgard-2a')
+  const layer1B = board(boards, 'midgard-1b')
+  const rowOf = (layer: JanuaryBoard): KeyboardKeyData[] => topRowIds.map((id) => keyOf(layer, id))
+  const purple = (item: KeyboardKeyData): boolean => item.className === 'key-purple'
+  const emptyPurple = (item: KeyboardKeyData): boolean =>
+    item.primary === '' &&
+    purple(item) &&
+    !item.secondary?.length &&
+    !item.primaryClassName &&
+    !item.primarySize &&
+    !item.icon &&
+    !item.variant
+  const functionKey = (item: KeyboardKeyData, label: string): boolean =>
+    item.primary === label &&
+    item.primarySize === 18 &&
+    item.primaryPlacement === 'center' &&
+    item.primaryClassName === 'key-home key-fit' &&
+    purple(item) &&
+    !item.icon &&
+    !item.secondary?.length
+  const systemKey = (item: KeyboardKeyData, icon: (typeof systemIconIds)[number]): boolean =>
+    item.primary === '' &&
+    item.icon === icon &&
+    item.ariaLabel === systemIcons[icon].label &&
+    purple(item) &&
+    !item.secondary?.length &&
+    !item.primaryClassName
+
+  const icons = rowOf(layer2A)
+  const functions = rowOf(layer1B)
+  const functionLabels = ['F13', 'F14', 'F15', 'F16', 'F17', 'F18', 'F19']
+  if (systemIconIds.length !== topRowIds.length || !icons.every((item, index) => systemKey(item, systemIconIds[index]))) {
+    throw new Error('January Layer 2A top row is not the twelve system icons')
+  }
+  if (!functionLabels.every((label, index) => functionKey(functions[index], label)) || !functions.slice(functionLabels.length).every(emptyPurple)) {
+    throw new Error('January Layer 1B top row is not F13 through F19 and five empty purple keys')
+  }
+
+  const savedIcons = icons.map(snapshot)
+  const savedFunctions = functions.map(snapshot)
+  const seat = (item: KeyboardKeyData): string =>
+    JSON.stringify({ id: item.id, x: item.x, y: item.y, width: item.width, height: item.height, rotation: item.rotation })
+  const seats = [...icons, ...functions].map(seat)
+  const preserved = [layer2A, layer1B].map((layer) =>
+    layer.layout.keys.filter((item) => !topRowIds.includes(item.id)).map((item) => structuredClone(item))
+  )
+
+  topRowIds.forEach((id, index) => {
+    applyAssignment(keyOf(layer2A, id), savedFunctions[index])
+    applyAssignment(keyOf(layer1B, id), savedIcons[index])
+  })
+
+  const movedIcons = rowOf(layer1B).map(snapshot)
+  const movedFunctions = rowOf(layer2A).map(snapshot)
+  if (JSON.stringify(movedIcons) !== JSON.stringify(savedIcons) || JSON.stringify(movedFunctions) !== JSON.stringify(savedFunctions)) {
+    throw new Error('January top-row exchange did not move the complete assignments')
+  }
+  if (![...rowOf(layer2A), ...rowOf(layer1B)].every(purple)) {
+    throw new Error('January exchanged top-row keys are not purple')
+  }
+  if (JSON.stringify([...rowOf(layer2A), ...rowOf(layer1B)].map(seat)) !== JSON.stringify(seats)) {
+    throw new Error('January top-row exchange changed key geometry')
+  }
+  const remaining = [layer2A, layer1B].map((layer) =>
+    layer.layout.keys.filter((item) => !topRowIds.includes(item.id))
+  )
+  if (JSON.stringify(preserved) !== JSON.stringify(remaining)) {
+    throw new Error('January top-row exchange changed a key outside the two top rows')
   }
 }
