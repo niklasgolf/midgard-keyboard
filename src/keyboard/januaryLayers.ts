@@ -72,7 +72,16 @@ export function createJanuaryBoards(): JanuaryBoard[] {
   placeLayer2BMouseButtons(boards)
   clearLayer2BTopRow(boards)
   exchangeLayer2AAndLayer1BTopRows(boards)
-  return boards
+  return arrangeJanuaryPanels(boards)
+}
+
+const januaryPanelOrder = ['midgard-1a', 'midgard-2a', 'midgard-1b', 'midgard-2b']
+
+function arrangeJanuaryPanels(boards: JanuaryBoard[]): JanuaryBoard[] {
+  if (boards.length !== januaryPanelOrder.length) {
+    throw new Error('January edition does not have four keyboard panels')
+  }
+  return januaryPanelOrder.map((id) => board(boards, id))
 }
 
 function swapLayer2AAmpersandAndBackslash(boards: JanuaryBoard[]): void {
