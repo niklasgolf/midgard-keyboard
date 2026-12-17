@@ -73,7 +73,11 @@ function renderVersion(grid: HTMLElement, id: string): void {
       compact: version.compactPanels
     })
   )
-  if (version.homeRowModifiers) panels.push(createHomeRowModifiersPanel(version.label))
+  if (version.homeRowModifiers) {
+    const layer1A = version.boards.find((board) => board.layout.id === 'midgard-1a')
+    const space = layer1A?.layout.keys.find((key) => key.id === 'rh-c4-r3')
+    panels.push(createHomeRowModifiersPanel(version.label, space?.className ?? 'key-orange'))
+  }
   grid.replaceChildren(...panels)
 }
 

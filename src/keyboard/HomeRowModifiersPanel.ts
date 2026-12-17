@@ -375,7 +375,7 @@ function alignRow(left: HTMLElement, right: HTMLElement): HTMLElement {
   return row
 }
 
-export function createHomeRowModifiersPanel(editionLabel: string): HTMLElement {
+export function createHomeRowModifiersPanel(editionLabel: string, spaceClassName = 'key-orange'): HTMLElement {
   const panel = document.createElement('section')
   panel.className = 'panel home-row-panel'
   panel.dataset.panel = 'home-row-modifiers'
@@ -395,7 +395,10 @@ export function createHomeRowModifiersPanel(editionLabel: string): HTMLElement {
   const board = document.createElement('div')
   board.className = 'home-row-board'
   const left = createHandDemo(leftHand, board)
-  const right = createHandDemo(rightHand, board)
+  const right = createHandDemo({
+    ...rightHand,
+    combo: { ...rightHand.combo, className: spaceClassName }
+  }, board)
 
   const frame = document.createElement('div')
   frame.className = 'home-row-frame'
