@@ -1909,12 +1909,34 @@ const layer2B: Record<string, KeyAssignment> = {
     note: 'Select All'
   },
   'rh-c2-r3': {
-    primary: '',
-    className: 'key-blue'
+    primary: 'F',
+    primarySize: 22,
+    primaryPlacement: 'bottom',
+    secondary: [
+      {
+        text: '⌘',
+        placement: 'top',
+        size: 15
+      }
+    ],
+    className: 'key-blue key-shortcut',
+    ariaLabel: 'Command F, Find',
+    note: 'Find'
   },
   'rh-c1-r3': {
-    primary: '',
-    className: 'key-blue'
+    primary: 'Z',
+    primarySize: 22,
+    primaryPlacement: 'bottom',
+    secondary: [
+      {
+        text: '⌘ ⇧',
+        placement: 'top',
+        size: 15
+      }
+    ],
+    className: 'key-blue key-shortcut',
+    ariaLabel: 'Command Shift Z, Redo',
+    note: 'Redo'
   },
   'rh-c0-r3': {
     primary: '€',
@@ -1973,16 +1995,49 @@ const layer2B: Record<string, KeyAssignment> = {
     ariaLabel: 'Mouse 1, left mouse button'
   },
   'rh-c4-r4': {
-    primary: '',
-    className: 'key-blue'
+    primary: '0',
+    primarySize: 22,
+    primaryPlacement: 'bottom',
+    secondary: [
+      {
+        text: '⌘',
+        placement: 'top',
+        size: 15
+      }
+    ],
+    className: 'key-blue key-shortcut',
+    ariaLabel: 'Command 0, Reset Zoom',
+    note: 'Reset Zoom'
   },
   'rh-c3-r4': {
-    primary: '',
-    className: 'key-blue'
+    primary: '+',
+    primarySize: 22,
+    primaryPlacement: 'bottom',
+    secondary: [
+      {
+        text: '⌘',
+        placement: 'top',
+        size: 15
+      }
+    ],
+    className: 'key-blue key-shortcut',
+    ariaLabel: 'Command +, Zoom In',
+    note: 'Zoom In'
   },
   'rh-c2-r4': {
-    primary: '',
-    className: 'key-blue'
+    primary: '−',
+    primarySize: 22,
+    primaryPlacement: 'bottom',
+    secondary: [
+      {
+        text: '⌘',
+        placement: 'top',
+        size: 15
+      }
+    ],
+    className: 'key-blue key-shortcut',
+    ariaLabel: 'Command −, Zoom Out',
+    note: 'Zoom Out'
   },
   'lh-thumb-layer': {
     primary: 'row',
