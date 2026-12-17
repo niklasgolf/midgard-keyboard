@@ -1894,16 +1894,27 @@ const layer2B: Record<string, KeyAssignment> = {
     ariaLabel: 'space'
   },
   'rh-c3-r3': {
-    primary: '',
-    className: 'key-purple'
+    primary: 'A',
+    primarySize: 22,
+    primaryPlacement: 'bottom',
+    secondary: [
+      {
+        text: '⌘',
+        placement: 'top',
+        size: 15
+      }
+    ],
+    className: 'key-blue key-shortcut',
+    ariaLabel: 'Command A, Select All',
+    note: 'Select All'
   },
   'rh-c2-r3': {
     primary: '',
-    className: 'key-purple'
+    className: 'key-blue'
   },
   'rh-c1-r3': {
     primary: '',
-    className: 'key-purple'
+    className: 'key-blue'
   },
   'rh-c0-r3': {
     primary: '€',
@@ -1963,15 +1974,15 @@ const layer2B: Record<string, KeyAssignment> = {
   },
   'rh-c4-r4': {
     primary: '',
-    className: 'key-purple'
+    className: 'key-blue'
   },
   'rh-c3-r4': {
     primary: '',
-    className: 'key-purple'
+    className: 'key-blue'
   },
   'rh-c2-r4': {
     primary: '',
-    className: 'key-purple'
+    className: 'key-blue'
   },
   'lh-thumb-layer': {
     primary: 'row',
