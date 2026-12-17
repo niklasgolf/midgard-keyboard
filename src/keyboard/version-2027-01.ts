@@ -140,20 +140,28 @@ const layer1A: Record<string, KeyAssignment> = {
     ariaLabel: 'p'
   },
   'lh-c5-r1': {
-    primary: '+',
-    primarySize: 18,
+    primary: 'esc',
+    primarySize: 15,
     primaryPlacement: 'center',
-    primaryClassName: 'key-home',
-    className: 'key-orange',
-    ariaLabel: '+'
+    primaryClassName: 'label-tight',
+    className: 'key-white',
+    ariaLabel: 'esc'
   },
   'rh-c5-r1': {
-    primary: '=',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home',
-    className: 'key-orange',
-    ariaLabel: '='
+    primary: 'backspace',
+    primarySize: 12,
+    primaryPlacement: 'bottom',
+    primaryClassName: 'label-tight',
+    secondary: [
+      {
+        text: '⌫',
+        placement: 'top',
+        size: 16,
+        className: 'key-home'
+      }
+    ],
+    className: 'key-white',
+    ariaLabel: '⌫ backspace'
   },
   'rh-c4-r1': {
     primary: 'l',
@@ -252,20 +260,20 @@ const layer1A: Record<string, KeyAssignment> = {
     ariaLabel: '⇥ tab'
   },
   'rh-c5-r2': {
-    primary: 'backspace',
+    primary: 'return',
     primarySize: 12,
     primaryPlacement: 'bottom',
     primaryClassName: 'label-tight',
     secondary: [
       {
-        text: '⌫',
+        text: '⏎',
         placement: 'top',
         size: 16,
         className: 'key-home'
       }
     ],
     className: 'key-white',
-    ariaLabel: '⌫ backspace'
+    ariaLabel: '⏎ return'
   },
   'rh-c4-r2': {
     primary: 'n',
@@ -348,28 +356,20 @@ const layer1A: Record<string, KeyAssignment> = {
     ariaLabel: 'v'
   },
   'lh-c5-r3': {
-    primary: 'esc',
-    primarySize: 15,
+    primary: '+',
+    primarySize: 18,
     primaryPlacement: 'center',
-    primaryClassName: 'label-tight',
-    className: 'key-white',
-    ariaLabel: 'esc'
+    primaryClassName: 'key-home',
+    className: 'key-orange',
+    ariaLabel: '+'
   },
   'rh-c5-r3': {
-    primary: 'return',
-    primarySize: 12,
-    primaryPlacement: 'bottom',
-    primaryClassName: 'label-tight',
-    secondary: [
-      {
-        text: '⏎',
-        placement: 'top',
-        size: 16,
-        className: 'key-home'
-      }
-    ],
-    className: 'key-white',
-    ariaLabel: '⏎ return'
+    primary: '=',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: 'key-orange',
+    ariaLabel: '='
   },
   'rh-c4-r3': {
     primary: 'space',
@@ -639,20 +639,28 @@ const layer2A: Record<string, KeyAssignment> = {
     ariaLabel: '9'
   },
   'lh-c5-r1': {
-    primary: '+',
-    primarySize: 18,
+    primary: 'esc',
+    primarySize: 15,
     primaryPlacement: 'center',
-    primaryClassName: 'key-home',
-    className: 'key-orange',
-    ariaLabel: '+'
+    primaryClassName: 'label-tight',
+    className: 'key-white',
+    ariaLabel: 'esc'
   },
   'rh-c5-r1': {
-    primary: '=',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home',
-    className: 'key-orange',
-    ariaLabel: '='
+    primary: 'backspace',
+    primarySize: 12,
+    primaryPlacement: 'bottom',
+    primaryClassName: 'label-tight',
+    secondary: [
+      {
+        text: '⌫',
+        placement: 'top',
+        size: 16,
+        className: 'key-home'
+      }
+    ],
+    className: 'key-white',
+    ariaLabel: '⌫ backspace'
   },
   'rh-c4-r1': {
     primary: ')',
@@ -751,20 +759,20 @@ const layer2A: Record<string, KeyAssignment> = {
     ariaLabel: '⇥ tab'
   },
   'rh-c5-r2': {
-    primary: 'backspace',
+    primary: 'return',
     primarySize: 12,
     primaryPlacement: 'bottom',
     primaryClassName: 'label-tight',
     secondary: [
       {
-        text: '⌫',
+        text: '⏎',
         placement: 'top',
         size: 16,
         className: 'key-home'
       }
     ],
     className: 'key-white',
-    ariaLabel: '⌫ backspace'
+    ariaLabel: '⏎ return'
   },
   'rh-c4-r2': {
     primary: '(',
@@ -847,28 +855,20 @@ const layer2A: Record<string, KeyAssignment> = {
     ariaLabel: '3'
   },
   'lh-c5-r3': {
-    primary: 'esc',
-    primarySize: 15,
+    primary: '+',
+    primarySize: 18,
     primaryPlacement: 'center',
-    primaryClassName: 'label-tight',
-    className: 'key-white',
-    ariaLabel: 'esc'
+    primaryClassName: 'key-home',
+    className: 'key-orange',
+    ariaLabel: '+'
   },
   'rh-c5-r3': {
-    primary: 'return',
-    primarySize: 12,
-    primaryPlacement: 'bottom',
-    primaryClassName: 'label-tight',
-    secondary: [
-      {
-        text: '⏎',
-        placement: 'top',
-        size: 16,
-        className: 'key-home'
-      }
-    ],
-    className: 'key-white',
-    ariaLabel: '⏎ return'
+    primary: '=',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: 'key-orange',
+    ariaLabel: '='
   },
   'rh-c4-r3': {
     primary: 'space',
@@ -1134,20 +1134,28 @@ const layer1B: Record<string, KeyAssignment> = {
     ariaLabel: 'P'
   },
   'lh-c5-r1': {
-    primary: '+',
-    primarySize: 18,
+    primary: 'esc',
+    primarySize: 15,
     primaryPlacement: 'center',
-    primaryClassName: 'key-home',
-    className: 'key-orange',
-    ariaLabel: '+'
+    primaryClassName: 'label-tight',
+    className: 'key-white',
+    ariaLabel: 'esc'
   },
   'rh-c5-r1': {
-    primary: '=',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home',
-    className: 'key-orange',
-    ariaLabel: '='
+    primary: 'backspace',
+    primarySize: 12,
+    primaryPlacement: 'bottom',
+    primaryClassName: 'label-tight',
+    secondary: [
+      {
+        text: '⌫',
+        placement: 'top',
+        size: 16,
+        className: 'key-home'
+      }
+    ],
+    className: 'key-white',
+    ariaLabel: '⌫ backspace'
   },
   'rh-c4-r1': {
     primary: 'L',
@@ -1246,20 +1254,20 @@ const layer1B: Record<string, KeyAssignment> = {
     ariaLabel: '⇥ tab'
   },
   'rh-c5-r2': {
-    primary: 'backspace',
+    primary: 'return',
     primarySize: 12,
     primaryPlacement: 'bottom',
     primaryClassName: 'label-tight',
     secondary: [
       {
-        text: '⌫',
+        text: '⏎',
         placement: 'top',
         size: 16,
         className: 'key-home'
       }
     ],
     className: 'key-white',
-    ariaLabel: '⌫ backspace'
+    ariaLabel: '⏎ return'
   },
   'rh-c4-r2': {
     primary: 'N',
@@ -1342,28 +1350,20 @@ const layer1B: Record<string, KeyAssignment> = {
     ariaLabel: 'V'
   },
   'lh-c5-r3': {
-    primary: 'esc',
-    primarySize: 15,
+    primary: '+',
+    primarySize: 18,
     primaryPlacement: 'center',
-    primaryClassName: 'label-tight',
-    className: 'key-white',
-    ariaLabel: 'esc'
+    primaryClassName: 'key-home',
+    className: 'key-orange',
+    ariaLabel: '+'
   },
   'rh-c5-r3': {
-    primary: 'return',
-    primarySize: 12,
-    primaryPlacement: 'bottom',
-    primaryClassName: 'label-tight',
-    secondary: [
-      {
-        text: '⏎',
-        placement: 'top',
-        size: 16,
-        className: 'key-home'
-      }
-    ],
-    className: 'key-white',
-    ariaLabel: '⏎ return'
+    primary: '=',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: 'key-orange',
+    ariaLabel: '='
   },
   'rh-c4-r3': {
     primary: 'space',
@@ -1605,20 +1605,28 @@ const layer2B: Record<string, KeyAssignment> = {
     ariaLabel: 'End'
   },
   'lh-c5-r1': {
-    primary: '+',
-    primarySize: 18,
+    primary: 'esc',
+    primarySize: 15,
     primaryPlacement: 'center',
-    primaryClassName: 'key-home',
-    className: 'key-orange',
-    ariaLabel: '+'
+    primaryClassName: 'label-tight',
+    className: 'key-white',
+    ariaLabel: 'esc'
   },
   'rh-c5-r1': {
-    primary: '=',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home',
-    className: 'key-orange',
-    ariaLabel: '='
+    primary: 'backspace',
+    primarySize: 12,
+    primaryPlacement: 'bottom',
+    primaryClassName: 'label-tight',
+    secondary: [
+      {
+        text: '⌫',
+        placement: 'top',
+        size: 16,
+        className: 'key-home'
+      }
+    ],
+    className: 'key-white',
+    ariaLabel: '⌫ backspace'
   },
   'rh-c4-r1': {
     primary: '⌫',
@@ -1734,20 +1742,20 @@ const layer2B: Record<string, KeyAssignment> = {
     ariaLabel: '⇥ tab'
   },
   'rh-c5-r2': {
-    primary: 'backspace',
+    primary: 'return',
     primarySize: 12,
     primaryPlacement: 'bottom',
     primaryClassName: 'label-tight',
     secondary: [
       {
-        text: '⌫',
+        text: '⏎',
         placement: 'top',
         size: 16,
         className: 'key-home'
       }
     ],
     className: 'key-white',
-    ariaLabel: '⌫ backspace'
+    ariaLabel: '⏎ return'
   },
   'rh-c4-r2': {
     primary: '↑',
@@ -1854,28 +1862,20 @@ const layer2B: Record<string, KeyAssignment> = {
     note: 'Paste'
   },
   'lh-c5-r3': {
-    primary: 'esc',
-    primarySize: 15,
+    primary: '+',
+    primarySize: 18,
     primaryPlacement: 'center',
-    primaryClassName: 'label-tight',
-    className: 'key-white',
-    ariaLabel: 'esc'
+    primaryClassName: 'key-home',
+    className: 'key-orange',
+    ariaLabel: '+'
   },
   'rh-c5-r3': {
-    primary: 'return',
-    primarySize: 12,
-    primaryPlacement: 'bottom',
-    primaryClassName: 'label-tight',
-    secondary: [
-      {
-        text: '⏎',
-        placement: 'top',
-        size: 16,
-        className: 'key-home'
-      }
-    ],
-    className: 'key-white',
-    ariaLabel: '⏎ return'
+    primary: '=',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: 'key-orange',
+    ariaLabel: '='
   },
   'rh-c4-r3': {
     primary: 'space',
