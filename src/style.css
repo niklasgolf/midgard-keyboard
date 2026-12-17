@@ -518,6 +518,20 @@ body {
   filter: brightness(1.05);
 }
 
+.board-grid.home-row-yellow .key.key-home {
+  border-color: var(--key-yellow);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--home-rim) 65%, white),
+    inset 0 -2px 3px color-mix(in srgb, var(--key-face) 72%, black),
+    0 2px 3px rgba(0, 0, 0, 0.32),
+    0 0 8px 1px color-mix(in srgb, var(--key-yellow) 38%, transparent),
+    0 0 16px 2px color-mix(in srgb, var(--key-yellow) 20%, transparent);
+}
+
+.board-grid.home-row-yellow .key.key-home:hover {
+  border-color: var(--key-yellow);
+}
+
 .key-purple {
   background: var(--key-purple);
   color: #000000;

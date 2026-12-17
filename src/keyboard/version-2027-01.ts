@@ -2046,6 +2046,7 @@ export const version202701: KeyboardEdition = {
   label: '2027 jan',
   compactPanels: true,
   homeRowModifiers: true,
+  yellowHomeRow: true,
   boards: [
     board('Layer 1A', 'Colemak - Original', 'midgard-1a', layer1A),
     board('Layer 2A', 'Colemak QBZHMK - ARST NEIO', 'midgard-2a', layer2A),

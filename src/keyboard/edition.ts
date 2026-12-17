@@ -11,5 +11,6 @@ export type KeyboardEdition = {
   label: string
   compactPanels: boolean
   homeRowModifiers: boolean
+  yellowHomeRow?: boolean
   boards: KeyboardBoard[]
 }

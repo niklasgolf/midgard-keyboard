@@ -68,6 +68,7 @@ function setSelectedVersion(nav: HTMLElement, id: string): void {
 
 function renderVersion(grid: HTMLElement, id: string): void {
   const version = keyboardVersion(id)
+  grid.classList.toggle('home-row-yellow', version.yellowHomeRow === true)
   const panels = version.boards.map((board) =>
     createKeyboardPanel(board.title, board.layout, board.description, {
       compact: version.compactPanels
