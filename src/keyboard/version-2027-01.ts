@@ -1682,8 +1682,12 @@ const layer2B: Record<string, KeyAssignment> = {
     ariaLabel: 'forward delete'
   },
   'rh-c0-r1': {
-    primary: '',
-    className: 'key-purple'
+    primary: '§',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: 'key-orange',
+    ariaLabel: '§'
   },
   'lh-c0-r2': {
     primary: '•',
@@ -1790,8 +1794,12 @@ const layer2B: Record<string, KeyAssignment> = {
     ariaLabel: '→'
   },
   'rh-c0-r2': {
-    primary: '',
-    className: 'key-purple'
+    primary: '°',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: 'key-orange',
+    ariaLabel: '°'
   },
   'lh-c0-r3': {
     primary: '‰',
@@ -1898,8 +1906,12 @@ const layer2B: Record<string, KeyAssignment> = {
     className: 'key-purple'
   },
   'rh-c0-r3': {
-    primary: '',
-    className: 'key-purple'
+    primary: '€',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: 'key-orange',
+    ariaLabel: '€'
   },
   'lh-c2-r4': {
     primary: '3',
