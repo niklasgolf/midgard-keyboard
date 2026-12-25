@@ -1,4 +1,5 @@
 import './style.css'
+import { createColemakVersionsPage } from './keyboard/colemakVersions.ts'
 import { createHomeRowModifiersPanel } from './keyboard/HomeRowModifiersPanel.ts'
 import { createKeyboardPanel } from './keyboard/Keyboard.ts'
 import {
@@ -6,6 +7,8 @@ import {
   keyboardVersion,
   keyboardVersions
 } from './keyboard/versions.ts'
+
+const comparisonViewId = 'colemak-versions'
 
 const app = document.querySelector<HTMLDivElement>('#app')
 if (!app) {
@@ -21,20 +24,23 @@ function createShell(): HTMLElement {
   const grid = document.createElement('div')
   grid.className = 'board-grid'
 
+  const comparison = createColemakVersionsPage()
+  comparison.hidden = true
+
   let selectedId = defaultKeyboardVersionId
   const nav = createVersionNav(selectedId, (id) => {
     if (id === selectedId) return
     selectedId = id
     setSelectedVersion(nav, id)
-    renderVersion(grid, id)
+    renderView(grid, comparison, id)
   })
 
   const stage = document.createElement('main')
   stage.className = 'stage'
-  stage.append(grid)
+  stage.append(grid, comparison)
 
   shell.append(createHeader(nav), stage)
-  renderVersion(grid, selectedId)
+  renderView(grid, comparison, selectedId)
   return shell
 }
 
@@ -45,6 +51,15 @@ function createVersionNav(
   const nav = document.createElement('nav')
   nav.className = 'version-nav'
   nav.setAttribute('aria-label', 'Layout version')
+
+  const comparisonButton = document.createElement('button')
+  comparisonButton.type = 'button'
+  comparisonButton.className = 'version-nav-button version-nav-button-wide'
+  comparisonButton.dataset.versionId = comparisonViewId
+  comparisonButton.textContent = 'Colemak Versions'
+  comparisonButton.setAttribute('aria-pressed', String(comparisonViewId === selectedId))
+  comparisonButton.addEventListener('click', () => onSelect(comparisonViewId))
+  nav.append(comparisonButton)
 
   for (const version of keyboardVersions) {
     const button = document.createElement('button')
@@ -64,6 +79,13 @@ function setSelectedVersion(nav: HTMLElement, id: string): void {
   for (const button of nav.querySelectorAll<HTMLButtonElement>('.version-nav-button')) {
     button.setAttribute('aria-pressed', String(button.dataset.versionId === id))
   }
+}
+
+function renderView(grid: HTMLElement, comparison: HTMLElement, id: string): void {
+  const showComparison = id === comparisonViewId
+  grid.hidden = showComparison
+  comparison.hidden = !showComparison
+  if (!showComparison) renderVersion(grid, id)
 }
 
 function renderVersion(grid: HTMLElement, id: string): void {
