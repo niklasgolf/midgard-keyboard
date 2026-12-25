@@ -19,6 +19,7 @@
   --key-edge: rgba(198, 220, 236, 0.28);
   --key-blue: #0fc5fb;
   --key-orange: #fda62c;
+  --letter-swedish: #FF9500;
   --key-red: #fa414c;
   --key-green: #45e572;
   --key-white: #ffffff;
@@ -621,6 +622,14 @@ body {
 
 .key-label.key-frequency {
   color: #D00000;
+}
+
+.key-label.key-swedish {
+  color: var(--letter-swedish);
+}
+
+.key-label.key-frequency,
+.key-label.key-swedish {
   text-shadow:
     3px 0 0 #000,
     2.77px 1.15px 0 #000,

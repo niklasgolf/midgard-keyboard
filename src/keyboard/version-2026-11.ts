@@ -666,7 +666,7 @@ const layer1A: Record<string, KeyAssignment> = {
     primary: 'å',
     primarySize: 18,
     primaryPlacement: 'center',
-    primaryClassName: 'key-home',
+    primaryClassName: 'key-home key-swedish',
     className: 'key-blue',
     ariaLabel: 'å'
   },
@@ -674,7 +674,7 @@ const layer1A: Record<string, KeyAssignment> = {
     primary: 'ä',
     primarySize: 18,
     primaryPlacement: 'center',
-    primaryClassName: 'key-home',
+    primaryClassName: 'key-home key-swedish',
     className: 'key-blue',
     ariaLabel: 'ä'
   },
@@ -682,7 +682,7 @@ const layer1A: Record<string, KeyAssignment> = {
     primary: 'ö',
     primarySize: 18,
     primaryPlacement: 'center',
-    primaryClassName: 'key-home',
+    primaryClassName: 'key-home key-swedish',
     className: 'key-blue',
     ariaLabel: 'ö'
   },
@@ -1364,7 +1364,7 @@ const layer2B: Record<string, KeyAssignment> = {
     primary: 'Å',
     primarySize: 18,
     primaryPlacement: 'center',
-    primaryClassName: 'key-home',
+    primaryClassName: 'key-home key-swedish',
     className: 'key-green',
     ariaLabel: 'Å'
   },
@@ -1372,7 +1372,7 @@ const layer2B: Record<string, KeyAssignment> = {
     primary: 'Ä',
     primarySize: 18,
     primaryPlacement: 'center',
-    primaryClassName: 'key-home',
+    primaryClassName: 'key-home key-swedish',
     className: 'key-green',
     ariaLabel: 'Ä'
   },
@@ -1380,7 +1380,7 @@ const layer2B: Record<string, KeyAssignment> = {
     primary: 'Ö',
     primarySize: 18,
     primaryPlacement: 'center',
-    primaryClassName: 'key-home',
+    primaryClassName: 'key-home key-swedish',
     className: 'key-green',
     ariaLabel: 'Ö'
   },
@@ -1475,7 +1475,7 @@ const layer2B: Record<string, KeyAssignment> = {
     primary: 'å',
     primarySize: 18,
     primaryPlacement: 'center',
-    primaryClassName: 'key-home',
+    primaryClassName: 'key-home key-swedish',
     className: 'key-green',
     ariaLabel: 'å'
   },
@@ -1483,7 +1483,7 @@ const layer2B: Record<string, KeyAssignment> = {
     primary: 'ä',
     primarySize: 18,
     primaryPlacement: 'center',
-    primaryClassName: 'key-home',
+    primaryClassName: 'key-home key-swedish',
     className: 'key-green',
     ariaLabel: 'ä'
   },
@@ -1491,7 +1491,7 @@ const layer2B: Record<string, KeyAssignment> = {
     primary: 'ö',
     primarySize: 18,
     primaryPlacement: 'center',
-    primaryClassName: 'key-home',
+    primaryClassName: 'key-home key-swedish',
     className: 'key-green',
     ariaLabel: 'ö'
   },
@@ -1898,7 +1898,7 @@ const layer1B: Record<string, KeyAssignment> = {
     primary: 'Å',
     primarySize: 18,
     primaryPlacement: 'center',
-    primaryClassName: 'key-home',
+    primaryClassName: 'key-home key-swedish',
     className: 'key-blue',
     ariaLabel: 'Å'
   },
@@ -1906,7 +1906,7 @@ const layer1B: Record<string, KeyAssignment> = {
     primary: 'Ä',
     primarySize: 18,
     primaryPlacement: 'center',
-    primaryClassName: 'key-home',
+    primaryClassName: 'key-home key-swedish',
     className: 'key-blue',
     ariaLabel: 'Ä'
   },
@@ -1914,7 +1914,7 @@ const layer1B: Record<string, KeyAssignment> = {
     primary: 'ö',
     primarySize: 18,
     primaryPlacement: 'center',
-    primaryClassName: 'key-home',
+    primaryClassName: 'key-home key-swedish',
     className: 'key-blue',
     ariaLabel: 'ö'
   },

@@ -4,6 +4,7 @@ type CompareKey = {
   label: string
   tone: CompareTone
   red?: boolean
+  swedish?: boolean
   space?: boolean
 }
 
@@ -30,8 +31,12 @@ type CompareLayout = {
   right: CompareHand
 }
 
-function key(label: string, tone: CompareTone, red = false): CompareKey {
-  return red ? { label, tone, red: true } : { label, tone }
+const redLetters = new Set(['Q', 'Z', 'X', 'V', 'B', 'J', 'K'])
+const swedishLetters = new Set(['Å', 'Ä', 'Ö', 'å', 'ä', 'ö'])
+
+function key(label: string, tone: CompareTone): CompareKey {
+  if (swedishLetters.has(label)) return { label, tone, swedish: true }
+  return redLetters.has(label) ? { label, tone, red: true } : { label, tone }
 }
 
 function spaceKey(): CompareKey {
@@ -52,20 +57,20 @@ export const colemakVersionLayouts: CompareLayout[] = [
       columns: 4,
       outline: outlineBlock,
       rows: [
-        [key('Q', 'blue', true), key('W', 'blue'), key('F', 'blue'), key('P', 'blue')],
+        [key('Q', 'blue'), key('W', 'blue'), key('F', 'blue'), key('P', 'blue')],
         [key('A', 'blue'), key('R', 'blue'), key('S', 'blue'), key('T', 'blue')],
-        [key('Z', 'blue', true), key('X', 'blue', true), key('C', 'blue'), key('V', 'blue', true)],
-        [null, key('Å', 'purple', true), key('Ä', 'purple', true), key('Ö', 'purple', true)]
+        [key('Z', 'blue'), key('X', 'blue'), key('C', 'blue'), key('V', 'blue')],
+        [null, key('Å', 'purple'), key('Ä', 'purple'), key('Ö', 'purple')]
       ]
     },
     right: {
       columns: 4,
       outline: outlineBlock,
       rows: [
-        [key('L', 'blue'), key('U', 'blue'), key('Y', 'blue'), key('K', 'green', true)],
+        [key('L', 'blue'), key('U', 'blue'), key('Y', 'blue'), key('K', 'green')],
         [key('N', 'blue'), key('E', 'blue'), key('I', 'blue'), key('O', 'blue')],
-        [spaceKey(), key('H', 'yellow'), key('D', 'yellow'), key('J', 'green', true)],
-        [key('M', 'green'), key('G', 'green'), key('B', 'green', true), null]
+        [spaceKey(), key('H', 'yellow'), key('D', 'yellow'), key('J', 'green')],
+        [key('M', 'green'), key('G', 'green'), key('B', 'green'), null]
       ]
     }
   },
@@ -192,9 +197,11 @@ function createCompareKey(item: CompareKey): HTMLElement {
   const label = document.createElement('span')
   label.className = item.space
     ? 'key-label colemak-space-label'
-    : item.red
-      ? 'key-label key-home key-frequency'
-      : 'key-label key-home'
+    : item.swedish
+      ? 'key-label key-home key-swedish'
+      : item.red
+        ? 'key-label key-home key-frequency'
+        : 'key-label key-home'
   label.textContent = item.label
   el.append(label)
   return el
