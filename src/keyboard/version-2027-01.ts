@@ -188,12 +188,12 @@ const layer1A: Record<string, KeyAssignment> = {
     ariaLabel: 'y'
   },
   'rh-c1-r1': {
-    primary: 'g',
+    primary: 'k',
     primarySize: 18,
     primaryPlacement: 'center',
-    primaryClassName: 'key-home',
+    primaryClassName: 'key-home key-frequency',
     className: 'key-blue',
-    ariaLabel: 'g'
+    ariaLabel: 'k'
   },
   'rh-c0-r1': {
     primary: '!',
@@ -380,14 +380,6 @@ const layer1A: Record<string, KeyAssignment> = {
     ariaLabel: 'space'
   },
   'rh-c3-r3': {
-    primary: 'd',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home',
-    className: 'key-blue',
-    ariaLabel: 'd'
-  },
-  'rh-c2-r3': {
     primary: 'h',
     primarySize: 18,
     primaryPlacement: 'center',
@@ -395,13 +387,21 @@ const layer1A: Record<string, KeyAssignment> = {
     className: 'key-blue',
     ariaLabel: 'h'
   },
-  'rh-c1-r3': {
-    primary: 'm',
+  'rh-c2-r3': {
+    primary: 'd',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home',
     className: 'key-blue',
-    ariaLabel: 'm'
+    ariaLabel: 'd'
+  },
+  'rh-c1-r3': {
+    primary: 'j',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home key-frequency',
+    className: 'key-blue',
+    ariaLabel: 'j'
   },
   'rh-c0-r3': {
     primary: ',',
@@ -436,28 +436,28 @@ const layer1A: Record<string, KeyAssignment> = {
     ariaLabel: 'ö'
   },
   'rh-c4-r4': {
+    primary: 'm',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: 'key-blue',
+    ariaLabel: 'm'
+  },
+  'rh-c3-r4': {
+    primary: 'g',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: 'key-blue',
+    ariaLabel: 'g'
+  },
+  'rh-c2-r4': {
     primary: 'b',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home key-frequency',
     className: 'key-blue',
     ariaLabel: 'b'
-  },
-  'rh-c3-r4': {
-    primary: 'k',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home key-frequency',
-    className: 'key-blue',
-    ariaLabel: 'k'
-  },
-  'rh-c2-r4': {
-    primary: 'j',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home key-frequency',
-    className: 'key-blue',
-    ariaLabel: 'j'
   },
   'lh-thumb-layer': {
     primary: 'row',
@@ -1182,12 +1182,12 @@ const layer1B: Record<string, KeyAssignment> = {
     ariaLabel: 'Y'
   },
   'rh-c1-r1': {
-    primary: 'G',
+    primary: 'K',
     primarySize: 18,
     primaryPlacement: 'center',
-    primaryClassName: 'key-home',
+    primaryClassName: 'key-home key-frequency',
     className: 'key-blue',
-    ariaLabel: 'G'
+    ariaLabel: 'K'
   },
   'rh-c0-r1': {
     primary: '?',
@@ -1374,14 +1374,6 @@ const layer1B: Record<string, KeyAssignment> = {
     ariaLabel: 'space'
   },
   'rh-c3-r3': {
-    primary: 'D',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home',
-    className: 'key-blue',
-    ariaLabel: 'D'
-  },
-  'rh-c2-r3': {
     primary: 'H',
     primarySize: 18,
     primaryPlacement: 'center',
@@ -1389,13 +1381,21 @@ const layer1B: Record<string, KeyAssignment> = {
     className: 'key-blue',
     ariaLabel: 'H'
   },
-  'rh-c1-r3': {
-    primary: 'M',
+  'rh-c2-r3': {
+    primary: 'D',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home',
     className: 'key-blue',
-    ariaLabel: 'M'
+    ariaLabel: 'D'
+  },
+  'rh-c1-r3': {
+    primary: 'J',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home key-frequency',
+    className: 'key-blue',
+    ariaLabel: 'J'
   },
   'rh-c0-r3': {
     primary: ';',
@@ -1430,28 +1430,28 @@ const layer1B: Record<string, KeyAssignment> = {
     ariaLabel: 'Ö'
   },
   'rh-c4-r4': {
+    primary: 'M',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: 'key-blue',
+    ariaLabel: 'M'
+  },
+  'rh-c3-r4': {
+    primary: 'G',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: 'key-blue',
+    ariaLabel: 'G'
+  },
+  'rh-c2-r4': {
     primary: 'B',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home key-frequency',
     className: 'key-blue',
     ariaLabel: 'B'
-  },
-  'rh-c3-r4': {
-    primary: 'K',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home key-frequency',
-    className: 'key-blue',
-    ariaLabel: 'K'
-  },
-  'rh-c2-r4': {
-    primary: 'J',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home key-frequency',
-    className: 'key-blue',
-    ariaLabel: 'J'
   },
   'lh-thumb-layer': {
     primary: 'row',
