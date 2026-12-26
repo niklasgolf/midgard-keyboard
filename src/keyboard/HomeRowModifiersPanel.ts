@@ -7,6 +7,9 @@ type LetterSeat = {
   letter: string
   glyph: string
   name: string
+  primarySize?: number
+  primaryClassName?: string
+  className?: string
 }
 
 type ComboSeat = {
@@ -166,9 +169,10 @@ function letterKey(seat: LetterSeat, active: boolean): KeyboardKeyData {
     return {
       ...geometry,
       primary: seat.letter,
-      primarySize: 18,
-      primaryClassName: 'key-home',
-      className: 'key-blue',
+      primarySize: seat.primarySize ?? 18,
+      primaryPlacement: 'center',
+      primaryClassName: seat.primaryClassName ?? 'key-home',
+      className: seat.className ?? 'key-blue',
       ariaLabel: seat.letter
     }
   }
@@ -375,7 +379,11 @@ function alignRow(left: HTMLElement, right: HTMLElement): HTMLElement {
   return row
 }
 
-export function createHomeRowModifiersPanel(editionLabel: string, spaceClassName = 'key-orange'): HTMLElement {
+export function createHomeRowModifiersPanel(
+  editionLabel: string,
+  spaceClassName = 'key-orange',
+  spaceOnHomeRow = false
+): HTMLElement {
   const panel = document.createElement('section')
   panel.className = 'panel home-row-panel'
   panel.dataset.panel = 'home-row-modifiers'
@@ -397,7 +405,27 @@ export function createHomeRowModifiersPanel(editionLabel: string, spaceClassName
   const left = createHandDemo(leftHand, board)
   const right = createHandDemo({
     ...rightHand,
-    combo: { ...rightHand.combo, className: spaceClassName }
+    seats: spaceOnHomeRow
+      ? rightHand.seats.map((seat, index) => index === 0
+        ? {
+            ...seat,
+            letter: 'space',
+            primarySize: 14,
+            primaryClassName: 'label-tight',
+            className: spaceClassName
+          }
+        : seat)
+      : rightHand.seats,
+    combo: spaceOnHomeRow
+      ? {
+          id: 'rh-c4-r3',
+          primary: 'n',
+          primarySize: 18,
+          primaryClassName: 'key-home',
+          className: 'key-blue',
+          ariaLabel: 'n'
+        }
+      : { ...rightHand.combo, className: spaceClassName }
   }, board)
 
   const frame = document.createElement('div')

@@ -68,8 +68,8 @@ export const colemakVersionLayouts: CompareLayout[] = [
       outline: outlineBlock,
       rows: [
         [key('L', 'blue'), key('U', 'blue'), key('Y', 'blue'), key('K', 'green')],
-        [key('N', 'blue'), key('E', 'blue'), key('I', 'blue'), key('O', 'blue')],
-        [spaceKey(), key('H', 'yellow'), key('D', 'yellow'), key('J', 'green')],
+        [spaceKey(), key('E', 'blue'), key('I', 'blue'), key('O', 'blue')],
+        [key('N', 'blue'), key('H', 'yellow'), key('D', 'yellow'), key('J', 'green')],
         [key('M', 'green'), key('G', 'green'), key('B', 'green'), null]
       ]
     }
