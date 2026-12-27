@@ -264,7 +264,7 @@ const layer1A: Record<string, KeyAssignment> = {
     primarySize: 14,
     primaryPlacement: 'center',
     primaryClassName: 'label-tight',
-    className: 'key-green',
+    className: 'key-white',
     ariaLabel: 'space'
   },
   'rh-c3-r2': {
@@ -763,7 +763,7 @@ const layer2A: Record<string, KeyAssignment> = {
     primarySize: 14,
     primaryPlacement: 'center',
     primaryClassName: 'label-tight',
-    className: 'key-green',
+    className: 'key-white',
     ariaLabel: 'space'
   },
   'rh-c3-r2': {
@@ -1258,7 +1258,7 @@ const layer1B: Record<string, KeyAssignment> = {
     primarySize: 14,
     primaryPlacement: 'center',
     primaryClassName: 'label-tight',
-    className: 'key-green',
+    className: 'key-white',
     ariaLabel: 'space'
   },
   'rh-c3-r2': {
@@ -1750,7 +1750,7 @@ const layer2B: Record<string, KeyAssignment> = {
     primarySize: 14,
     primaryPlacement: 'center',
     primaryClassName: 'label-tight',
-    className: 'key-green',
+    className: 'key-white',
     ariaLabel: 'space'
   },
   'rh-c3-r2': {
