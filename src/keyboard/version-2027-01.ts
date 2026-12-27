@@ -4,100 +4,52 @@ import { createGo60Layout } from './go60Layout.ts'
 
 const layer1A: Record<string, KeyAssignment> = {
   'lh-c0-r0': {
-    primary: 'F1',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home key-fit',
-    className: 'key-purple',
-    ariaLabel: 'F1'
+    primary: '',
+    className: 'key-purple'
   },
   'lh-c1-r0': {
-    primary: 'F2',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home key-fit',
-    className: 'key-purple',
-    ariaLabel: 'F2'
+    primary: '',
+    className: 'key-purple'
   },
   'lh-c2-r0': {
-    primary: 'F3',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home key-fit',
-    className: 'key-purple',
-    ariaLabel: 'F3'
+    primary: '',
+    className: 'key-purple'
   },
   'lh-c3-r0': {
-    primary: 'F4',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home key-fit',
-    className: 'key-purple',
-    ariaLabel: 'F4'
+    primary: '',
+    className: 'key-purple'
   },
   'lh-c4-r0': {
-    primary: 'F5',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home key-fit',
-    className: 'key-purple',
-    ariaLabel: 'F5'
+    primary: '',
+    className: 'key-purple'
   },
   'lh-c5-r0': {
-    primary: 'F6',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home key-fit',
-    className: 'key-purple',
-    ariaLabel: 'F6'
+    primary: '',
+    className: 'key-purple'
   },
   'rh-c5-r0': {
-    primary: 'F7',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home key-fit',
-    className: 'key-purple',
-    ariaLabel: 'F7'
+    primary: '',
+    className: 'key-purple'
   },
   'rh-c4-r0': {
-    primary: 'F8',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home key-fit',
-    className: 'key-purple',
-    ariaLabel: 'F8'
+    primary: '',
+    className: 'key-purple'
   },
   'rh-c3-r0': {
-    primary: 'F9',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home key-fit',
-    className: 'key-purple',
-    ariaLabel: 'F9'
+    primary: '',
+    className: 'key-purple'
   },
   'rh-c2-r0': {
-    primary: 'F10',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home key-fit',
-    className: 'key-purple',
-    ariaLabel: 'F10'
+    primary: '',
+    className: 'key-purple'
   },
   'rh-c1-r0': {
-    primary: 'F11',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home key-fit',
-    className: 'key-purple',
-    ariaLabel: 'F11'
+    primary: '',
+    className: 'key-purple'
   },
   'rh-c0-r0': {
-    primary: 'F12',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home key-fit',
-    className: 'key-purple',
-    ariaLabel: 'F12'
+    primary: '',
+    className: 'key-purple'
   },
   'lh-c0-r1': {
     primary: '`',
@@ -523,80 +475,100 @@ const layer1A: Record<string, KeyAssignment> = {
 
 const layer2A: Record<string, KeyAssignment> = {
   'lh-c0-r0': {
-    primary: 'F13',
+    primary: 'F1',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home key-fit',
     className: 'key-purple',
-    ariaLabel: 'F13'
+    ariaLabel: 'F1'
   },
   'lh-c1-r0': {
-    primary: 'F14',
+    primary: 'F2',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home key-fit',
     className: 'key-purple',
-    ariaLabel: 'F14'
+    ariaLabel: 'F2'
   },
   'lh-c2-r0': {
-    primary: 'F15',
+    primary: 'F3',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home key-fit',
     className: 'key-purple',
-    ariaLabel: 'F15'
+    ariaLabel: 'F3'
   },
   'lh-c3-r0': {
-    primary: 'F16',
+    primary: 'F4',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home key-fit',
     className: 'key-purple',
-    ariaLabel: 'F16'
+    ariaLabel: 'F4'
   },
   'lh-c4-r0': {
-    primary: 'F17',
+    primary: 'F5',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home key-fit',
     className: 'key-purple',
-    ariaLabel: 'F17'
+    ariaLabel: 'F5'
   },
   'lh-c5-r0': {
-    primary: 'F18',
+    primary: 'F6',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home key-fit',
     className: 'key-purple',
-    ariaLabel: 'F18'
+    ariaLabel: 'F6'
   },
   'rh-c5-r0': {
-    primary: 'F19',
+    primary: 'F7',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home key-fit',
     className: 'key-purple',
-    ariaLabel: 'F19'
+    ariaLabel: 'F7'
   },
   'rh-c4-r0': {
-    primary: '',
-    className: 'key-purple'
+    primary: 'F8',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home key-fit',
+    className: 'key-purple',
+    ariaLabel: 'F8'
   },
   'rh-c3-r0': {
-    primary: '',
-    className: 'key-purple'
+    primary: 'F9',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home key-fit',
+    className: 'key-purple',
+    ariaLabel: 'F9'
   },
   'rh-c2-r0': {
-    primary: '',
-    className: 'key-purple'
+    primary: 'F10',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home key-fit',
+    className: 'key-purple',
+    ariaLabel: 'F10'
   },
   'rh-c1-r0': {
-    primary: '',
-    className: 'key-purple'
+    primary: 'F11',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home key-fit',
+    className: 'key-purple',
+    ariaLabel: 'F11'
   },
   'rh-c0-r0': {
-    primary: '',
-    className: 'key-purple'
+    primary: 'F12',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home key-fit',
+    className: 'key-purple',
+    ariaLabel: 'F12'
   },
   'lh-c0-r1': {
     primary: '`',
@@ -1023,75 +995,51 @@ const layer2A: Record<string, KeyAssignment> = {
 const layer1B: Record<string, KeyAssignment> = {
   'lh-c0-r0': {
     primary: '',
-    className: 'key-purple',
-    ariaLabel: 'Brightness Down',
-    icon: 'brightness-down'
+    className: 'key-purple'
   },
   'lh-c1-r0': {
     primary: '',
-    className: 'key-purple',
-    ariaLabel: 'Brightness Up',
-    icon: 'brightness-up'
+    className: 'key-purple'
   },
   'lh-c2-r0': {
     primary: '',
-    className: 'key-purple',
-    ariaLabel: 'Mission Control',
-    icon: 'mission-control'
+    className: 'key-purple'
   },
   'lh-c3-r0': {
     primary: '',
-    className: 'key-purple',
-    ariaLabel: 'Spotlight',
-    icon: 'spotlight'
+    className: 'key-purple'
   },
   'lh-c4-r0': {
     primary: '',
-    className: 'key-purple',
-    ariaLabel: 'Dictation',
-    icon: 'dictation'
+    className: 'key-purple'
   },
   'lh-c5-r0': {
     primary: '',
-    className: 'key-purple',
-    ariaLabel: 'Focus',
-    icon: 'focus'
+    className: 'key-purple'
   },
   'rh-c5-r0': {
     primary: '',
-    className: 'key-purple',
-    ariaLabel: 'Previous Track',
-    icon: 'previous-track'
+    className: 'key-purple'
   },
   'rh-c4-r0': {
     primary: '',
-    className: 'key-purple',
-    ariaLabel: 'Play / Pause',
-    icon: 'play-pause'
+    className: 'key-purple'
   },
   'rh-c3-r0': {
     primary: '',
-    className: 'key-purple',
-    ariaLabel: 'Next Track',
-    icon: 'next-track'
+    className: 'key-purple'
   },
   'rh-c2-r0': {
     primary: '',
-    className: 'key-purple',
-    ariaLabel: 'Mute',
-    icon: 'mute'
+    className: 'key-purple'
   },
   'rh-c1-r0': {
     primary: '',
-    className: 'key-purple',
-    ariaLabel: 'Volume Down',
-    icon: 'volume-down'
+    className: 'key-purple'
   },
   'rh-c0-r0': {
     primary: '',
-    className: 'key-purple',
-    ariaLabel: 'Volume Up',
-    icon: 'volume-up'
+    className: 'key-purple'
   },
   'lh-c0-r1': {
     primary: '´',
@@ -1518,51 +1466,75 @@ const layer1B: Record<string, KeyAssignment> = {
 const layer2B: Record<string, KeyAssignment> = {
   'lh-c0-r0': {
     primary: '',
-    className: 'key-purple'
+    className: 'key-purple',
+    ariaLabel: 'Brightness Down',
+    icon: 'brightness-down'
   },
   'lh-c1-r0': {
     primary: '',
-    className: 'key-purple'
+    className: 'key-purple',
+    ariaLabel: 'Brightness Up',
+    icon: 'brightness-up'
   },
   'lh-c2-r0': {
     primary: '',
-    className: 'key-purple'
+    className: 'key-purple',
+    ariaLabel: 'Mission Control',
+    icon: 'mission-control'
   },
   'lh-c3-r0': {
     primary: '',
-    className: 'key-purple'
+    className: 'key-purple',
+    ariaLabel: 'Spotlight',
+    icon: 'spotlight'
   },
   'lh-c4-r0': {
     primary: '',
-    className: 'key-purple'
+    className: 'key-purple',
+    ariaLabel: 'Dictation',
+    icon: 'dictation'
   },
   'lh-c5-r0': {
     primary: '',
-    className: 'key-purple'
+    className: 'key-purple',
+    ariaLabel: 'Focus',
+    icon: 'focus'
   },
   'rh-c5-r0': {
     primary: '',
-    className: 'key-purple'
+    className: 'key-purple',
+    ariaLabel: 'Previous Track',
+    icon: 'previous-track'
   },
   'rh-c4-r0': {
     primary: '',
-    className: 'key-purple'
+    className: 'key-purple',
+    ariaLabel: 'Play / Pause',
+    icon: 'play-pause'
   },
   'rh-c3-r0': {
     primary: '',
-    className: 'key-purple'
+    className: 'key-purple',
+    ariaLabel: 'Next Track',
+    icon: 'next-track'
   },
   'rh-c2-r0': {
     primary: '',
-    className: 'key-purple'
+    className: 'key-purple',
+    ariaLabel: 'Mute',
+    icon: 'mute'
   },
   'rh-c1-r0': {
     primary: '',
-    className: 'key-purple'
+    className: 'key-purple',
+    ariaLabel: 'Volume Down',
+    icon: 'volume-down'
   },
   'rh-c0-r0': {
     primary: '',
-    className: 'key-purple'
+    className: 'key-purple',
+    ariaLabel: 'Volume Up',
+    icon: 'volume-up'
   },
   'lh-c0-r1': {
     primary: '—',
