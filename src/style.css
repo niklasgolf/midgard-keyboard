@@ -18,6 +18,7 @@
   --key-ink: #d8e2ed;
   --key-edge: rgba(198, 220, 236, 0.28);
   --key-blue: #0fc5fb;
+  --key-glacier: #93E5FA;
   --key-orange: #fda62c;
   --letter-swedish: #FF9500;
   --key-red: #fa414c;
@@ -458,6 +459,7 @@ body {
 }
 
 .key-blue,
+.key-glacier,
 .key-orange,
 .key-red,
 .key-green,
@@ -471,6 +473,10 @@ body {
 
 .key-blue {
   --key-face: var(--key-blue);
+}
+
+.key-glacier {
+  --key-face: var(--key-glacier);
 }
 
 .key-orange {

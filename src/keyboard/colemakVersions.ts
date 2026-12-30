@@ -1,4 +1,4 @@
-type CompareTone = 'blue' | 'green' | 'yellow' | 'purple'
+type CompareTone = 'blue' | 'glacier' | 'green' | 'yellow' | 'purple'
 
 type CompareKey = {
   label: string
@@ -57,8 +57,8 @@ export const colemakVersionLayouts: CompareLayout[] = [
       columns: 4,
       outline: outlineBlock,
       rows: [
-        [key('Q', 'blue'), key('F', 'blue'), key('W', 'blue'), key('P', 'blue')],
-        [key('R', 'blue'), key('A', 'blue'), key('S', 'blue'), key('T', 'blue')],
+        [key('Q', 'blue'), key('F', 'glacier'), key('W', 'glacier'), key('P', 'blue')],
+        [key('R', 'glacier'), key('A', 'glacier'), key('S', 'blue'), key('T', 'blue')],
         [key('Z', 'blue'), key('X', 'blue'), key('C', 'blue'), key('V', 'blue')],
         [null, key('Å', 'purple'), key('Ä', 'purple'), key('Ö', 'purple')]
       ]
