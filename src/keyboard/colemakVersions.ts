@@ -57,9 +57,9 @@ export const colemakVersionLayouts: CompareLayout[] = [
       columns: 4,
       outline: outlineBlock,
       rows: [
-        [key('Q', 'blue'), key('W', 'blue'), key('F', 'blue'), key('P', 'blue')],
-        [key('A', 'blue'), key('R', 'blue'), key('S', 'blue'), key('T', 'blue')],
-        [key('Z', 'blue'), key('X', 'blue'), key('C', 'blue'), key('V', 'blue')],
+        [key('Q', 'blue'), key('W', 'blue'), key('P', 'blue'), key('F', 'blue')],
+        [key('R', 'blue'), key('S', 'blue'), key('T', 'blue'), key('A', 'blue')],
+        [key('Z', 'blue'), key('C', 'blue'), key('V', 'blue'), key('X', 'blue')],
         [null, key('Å', 'purple'), key('Ä', 'purple'), key('Ö', 'purple')]
       ]
     },

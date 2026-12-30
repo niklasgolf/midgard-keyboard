@@ -379,10 +379,23 @@ function alignRow(left: HTMLElement, right: HTMLElement): HTMLElement {
   return row
 }
 
+export type LeftHandIdle = {
+  letters: Array<{
+    letter: string
+    primaryClassName?: string
+  }>
+  combo: {
+    primary: string
+    primaryClassName?: string
+    className?: string
+  }
+}
+
 export function createHomeRowModifiersPanel(
   editionLabel: string,
   spaceClassName = 'key-orange',
-  spaceOnHomeRow = false
+  spaceOnHomeRow = false,
+  leftIdle?: LeftHandIdle
 ): HTMLElement {
   const panel = document.createElement('section')
   panel.className = 'panel home-row-panel'
@@ -402,7 +415,25 @@ export function createHomeRowModifiersPanel(
 
   const board = document.createElement('div')
   board.className = 'home-row-board'
-  const left = createHandDemo(leftHand, board)
+  const left = createHandDemo({
+    ...leftHand,
+    seats: leftIdle
+      ? leftHand.seats.map((seat, index) => ({
+          ...seat,
+          letter: leftIdle.letters[index]?.letter ?? seat.letter,
+          primaryClassName: leftIdle.letters[index]?.primaryClassName ?? seat.primaryClassName
+        }))
+      : leftHand.seats,
+    combo: leftIdle
+      ? {
+          ...leftHand.combo,
+          primary: leftIdle.combo.primary,
+          primaryClassName: leftIdle.combo.primaryClassName ?? leftHand.combo.primaryClassName,
+          className: leftIdle.combo.className ?? leftHand.combo.className,
+          ariaLabel: leftIdle.combo.primary
+        }
+      : leftHand.combo
+  }, board)
   const right = createHandDemo({
     ...rightHand,
     seats: spaceOnHomeRow

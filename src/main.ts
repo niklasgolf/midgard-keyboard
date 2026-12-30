@@ -99,10 +99,26 @@ function renderVersion(grid: HTMLElement, id: string): void {
   if (version.homeRowModifiers) {
     const layer1A = version.boards.find((board) => board.layout.id === 'midgard-1a')
     const space = layer1A?.layout.keys.find((key) => key.primary === 'space')
+    const leftHomeIds = ['lh-c1-r2', 'lh-c2-r2', 'lh-c3-r2', 'lh-c4-r2']
+    const leftLetters = leftHomeIds.map((id) => layer1A?.layout.keys.find((key) => key.id === id))
+    const leftCombo = layer1A?.layout.keys.find((key) => key.id === 'lh-c4-r3')
     panels.push(createHomeRowModifiersPanel(
       version.label,
       space?.className ?? 'key-orange',
-      space?.id === 'rh-c4-r2'
+      space?.id === 'rh-c4-r2',
+      leftLetters.every((key) => key) && leftCombo
+        ? {
+            letters: leftLetters.map((key) => ({
+              letter: key?.primary ?? '',
+              primaryClassName: key?.primaryClassName
+            })),
+            combo: {
+              primary: leftCombo.primary,
+              primaryClassName: leftCombo.primaryClassName,
+              className: leftCombo.className
+            }
+          }
+        : undefined
     ))
   }
   grid.replaceChildren(...panels)

@@ -76,20 +76,20 @@ const layer1A: Record<string, KeyAssignment> = {
     ariaLabel: 'w'
   },
   'lh-c3-r1': {
-    primary: 'f',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home',
-    className: 'key-blue',
-    ariaLabel: 'f'
-  },
-  'lh-c4-r1': {
     primary: 'p',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home',
     className: 'key-blue',
     ariaLabel: 'p'
+  },
+  'lh-c4-r1': {
+    primary: 'f',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: 'key-blue',
+    ariaLabel: 'f'
   },
   'lh-c5-r1': {
     primary: 'esc',
@@ -164,14 +164,6 @@ const layer1A: Record<string, KeyAssignment> = {
     ariaLabel: '-'
   },
   'lh-c1-r2': {
-    primary: 'a',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home',
-    className: 'key-blue',
-    ariaLabel: 'a'
-  },
-  'lh-c2-r2': {
     primary: 'r',
     primarySize: 18,
     primaryPlacement: 'center',
@@ -179,7 +171,7 @@ const layer1A: Record<string, KeyAssignment> = {
     className: 'key-blue',
     ariaLabel: 'r'
   },
-  'lh-c3-r2': {
+  'lh-c2-r2': {
     primary: 's',
     primarySize: 18,
     primaryPlacement: 'center',
@@ -187,13 +179,21 @@ const layer1A: Record<string, KeyAssignment> = {
     className: 'key-blue',
     ariaLabel: 's'
   },
-  'lh-c4-r2': {
+  'lh-c3-r2': {
     primary: 't',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home',
     className: 'key-blue',
     ariaLabel: 't'
+  },
+  'lh-c4-r2': {
+    primary: 'a',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: 'key-blue',
+    ariaLabel: 'a'
   },
   'lh-c5-r2': {
     primary: '+',
@@ -268,14 +268,6 @@ const layer1A: Record<string, KeyAssignment> = {
     ariaLabel: 'z'
   },
   'lh-c2-r3': {
-    primary: 'x',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home key-frequency',
-    className: 'key-blue',
-    ariaLabel: 'x'
-  },
-  'lh-c3-r3': {
     primary: 'c',
     primarySize: 18,
     primaryPlacement: 'center',
@@ -283,13 +275,21 @@ const layer1A: Record<string, KeyAssignment> = {
     className: 'key-blue',
     ariaLabel: 'c'
   },
-  'lh-c4-r3': {
+  'lh-c3-r3': {
     primary: 'v',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home key-frequency',
     className: 'key-blue',
     ariaLabel: 'v'
+  },
+  'lh-c4-r3': {
+    primary: 'x',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home key-frequency',
+    className: 'key-blue',
+    ariaLabel: 'x'
   },
   'lh-c5-r3': {
     primary: 'tab',
@@ -1066,20 +1066,20 @@ const layer1B: Record<string, KeyAssignment> = {
     ariaLabel: 'W'
   },
   'lh-c3-r1': {
-    primary: 'F',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home',
-    className: 'key-blue',
-    ariaLabel: 'F'
-  },
-  'lh-c4-r1': {
     primary: 'P',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home',
     className: 'key-blue',
     ariaLabel: 'P'
+  },
+  'lh-c4-r1': {
+    primary: 'F',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: 'key-blue',
+    ariaLabel: 'F'
   },
   'lh-c5-r1': {
     primary: 'esc',
@@ -1154,14 +1154,6 @@ const layer1B: Record<string, KeyAssignment> = {
     ariaLabel: '_'
   },
   'lh-c1-r2': {
-    primary: 'A',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home',
-    className: 'key-blue',
-    ariaLabel: 'A'
-  },
-  'lh-c2-r2': {
     primary: 'R',
     primarySize: 18,
     primaryPlacement: 'center',
@@ -1169,7 +1161,7 @@ const layer1B: Record<string, KeyAssignment> = {
     className: 'key-blue',
     ariaLabel: 'R'
   },
-  'lh-c3-r2': {
+  'lh-c2-r2': {
     primary: 'S',
     primarySize: 18,
     primaryPlacement: 'center',
@@ -1177,13 +1169,21 @@ const layer1B: Record<string, KeyAssignment> = {
     className: 'key-blue',
     ariaLabel: 'S'
   },
-  'lh-c4-r2': {
+  'lh-c3-r2': {
     primary: 'T',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home',
     className: 'key-blue',
     ariaLabel: 'T'
+  },
+  'lh-c4-r2': {
+    primary: 'A',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: 'key-blue',
+    ariaLabel: 'A'
   },
   'lh-c5-r2': {
     primary: '+',
@@ -1258,14 +1258,6 @@ const layer1B: Record<string, KeyAssignment> = {
     ariaLabel: 'Z'
   },
   'lh-c2-r3': {
-    primary: 'X',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home key-frequency',
-    className: 'key-blue',
-    ariaLabel: 'X'
-  },
-  'lh-c3-r3': {
     primary: 'C',
     primarySize: 18,
     primaryPlacement: 'center',
@@ -1273,13 +1265,21 @@ const layer1B: Record<string, KeyAssignment> = {
     className: 'key-blue',
     ariaLabel: 'C'
   },
-  'lh-c4-r3': {
+  'lh-c3-r3': {
     primary: 'V',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home key-frequency',
     className: 'key-blue',
     ariaLabel: 'V'
+  },
+  'lh-c4-r3': {
+    primary: 'X',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home key-frequency',
+    className: 'key-blue',
+    ariaLabel: 'X'
   },
   'lh-c5-r3': {
     primary: 'tab',
