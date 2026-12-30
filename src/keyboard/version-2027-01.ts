@@ -2098,9 +2098,9 @@ export const version202701: KeyboardEdition = {
   homeRowModifiers: true,
   yellowHomeRow: true,
   boards: [
-    board('Layer 1A', 'Colemak - Original', 'midgard-1a', layer1A),
-    board('Layer 2A', 'Colemak QBZHMK - ARST NEIO', 'midgard-2a', layer2A),
-    board('Layer 1B', 'Colemak - Original', 'midgard-1b', layer1B),
-    board('Layer 2B', 'Colemak QBZHMK - ARST NEIO', 'midgard-2b', layer2B)
+    board('Layer 1A', 'Colemak RAST EIO', 'midgard-1a', layer1A),
+    board('Layer 2A', 'Colemak RAST EIO', 'midgard-2a', layer2A),
+    board('Layer 1B', 'Colemak RAST EIO', 'midgard-1b', layer1B),
+    board('Layer 2B', 'Colemak RAST EIO', 'midgard-2b', layer2B)
   ]
 }
