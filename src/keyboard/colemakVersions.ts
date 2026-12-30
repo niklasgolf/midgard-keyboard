@@ -49,7 +49,7 @@ const outlineInset: CompareOutline = { column: 1, row: 0, columns: 4, rows: 3 }
 export const colemakVersionLayouts: CompareLayout[] = [
   {
     id: 'colemak-dh-mgb-jk',
-    heading: 'Colemak DH - MGB - JK',
+    heading: 'Colemak RSAT EIO',
     subtitle: 'midGard Keyboard Layout',
     headingTone: 'yellow',
     prominent: true,
@@ -58,8 +58,8 @@ export const colemakVersionLayouts: CompareLayout[] = [
       outline: outlineBlock,
       rows: [
         [key('Q', 'blue'), key('F', 'glacier'), key('W', 'glacier'), key('P', 'blue')],
-        [key('R', 'glacier'), key('A', 'glacier'), key('S', 'blue'), key('T', 'blue')],
-        [key('Z', 'blue'), key('X', 'blue'), key('C', 'blue'), key('V', 'blue')],
+        [key('R', 'glacier'), key('S', 'glacier'), key('A', 'glacier'), key('T', 'blue')],
+        [key('Z', 'blue'), key('X', 'blue'), key('V', 'glacier'), key('C', 'glacier')],
         [null, key('Å', 'purple'), key('Ä', 'purple'), key('Ö', 'purple')]
       ]
     },

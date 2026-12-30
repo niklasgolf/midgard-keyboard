@@ -172,20 +172,20 @@ const layer1A: Record<string, KeyAssignment> = {
     ariaLabel: 'r'
   },
   'lh-c2-r2': {
-    primary: 'a',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home',
-    className: 'key-blue',
-    ariaLabel: 'a'
-  },
-  'lh-c3-r2': {
     primary: 's',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home',
     className: 'key-blue',
     ariaLabel: 's'
+  },
+  'lh-c3-r2': {
+    primary: 'a',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: 'key-blue',
+    ariaLabel: 'a'
   },
   'lh-c4-r2': {
     primary: 't',
@@ -276,20 +276,20 @@ const layer1A: Record<string, KeyAssignment> = {
     ariaLabel: 'x'
   },
   'lh-c3-r3': {
-    primary: 'c',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home',
-    className: 'key-blue',
-    ariaLabel: 'c'
-  },
-  'lh-c4-r3': {
     primary: 'v',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home key-frequency',
     className: 'key-blue',
     ariaLabel: 'v'
+  },
+  'lh-c4-r3': {
+    primary: 'c',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: 'key-blue',
+    ariaLabel: 'c'
   },
   'lh-c5-r3': {
     primary: 'tab',
@@ -1162,20 +1162,20 @@ const layer1B: Record<string, KeyAssignment> = {
     ariaLabel: 'R'
   },
   'lh-c2-r2': {
-    primary: 'A',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home',
-    className: 'key-blue',
-    ariaLabel: 'A'
-  },
-  'lh-c3-r2': {
     primary: 'S',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home',
     className: 'key-blue',
     ariaLabel: 'S'
+  },
+  'lh-c3-r2': {
+    primary: 'A',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: 'key-blue',
+    ariaLabel: 'A'
   },
   'lh-c4-r2': {
     primary: 'T',
@@ -1266,20 +1266,20 @@ const layer1B: Record<string, KeyAssignment> = {
     ariaLabel: 'X'
   },
   'lh-c3-r3': {
-    primary: 'C',
-    primarySize: 18,
-    primaryPlacement: 'center',
-    primaryClassName: 'key-home',
-    className: 'key-blue',
-    ariaLabel: 'C'
-  },
-  'lh-c4-r3': {
     primary: 'V',
     primarySize: 18,
     primaryPlacement: 'center',
     primaryClassName: 'key-home key-frequency',
     className: 'key-blue',
     ariaLabel: 'V'
+  },
+  'lh-c4-r3': {
+    primary: 'C',
+    primarySize: 18,
+    primaryPlacement: 'center',
+    primaryClassName: 'key-home',
+    className: 'key-blue',
+    ariaLabel: 'C'
   },
   'lh-c5-r3': {
     primary: 'tab',
@@ -2098,9 +2098,9 @@ export const version202701: KeyboardEdition = {
   homeRowModifiers: true,
   yellowHomeRow: true,
   boards: [
-    board('Layer 1A', 'Colemak RAST EIO', 'midgard-1a', layer1A),
-    board('Layer 2A', 'Colemak RAST EIO', 'midgard-2a', layer2A),
-    board('Layer 1B', 'Colemak RAST EIO', 'midgard-1b', layer1B),
-    board('Layer 2B', 'Colemak RAST EIO', 'midgard-2b', layer2B)
+    board('Layer 1A', 'Colemak RSAT EIO', 'midgard-1a', layer1A),
+    board('Layer 2A', 'Colemak RSAT EIO', 'midgard-2a', layer2A),
+    board('Layer 1B', 'Colemak RSAT EIO', 'midgard-1b', layer1B),
+    board('Layer 2B', 'Colemak RSAT EIO', 'midgard-2b', layer2B)
   ]
 }
